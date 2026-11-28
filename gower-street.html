@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gower Street · Mohammadamin Zare</title>
+<meta name="description" content="Gower Street: live risk intelligence for the world's oil chokepoints, with an AI trade desk that a human approves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="tabs" aria-label="Main">
+  <a href="index.html">Index</a>
+  <a href="index.html#work" aria-current="page">Work</a>
+  <a href="about.html">About</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<header class="mast">
+  <p class="name" id="name"><a href="index.html">Mohammadamin Zare</a></p>
+  <div class="strap">
+    <span>No. 1 of 2</span>
+    <span>Selected work</span>
+    <a href="ethnocode.html">Next: EthnoCode &rarr;</a>
+  </div>
+</header>
+
+<section class="head">
+  <h1>Gower Street</h1>
+  <p>Live risk intelligence for the world's oil chokepoints, 2026</p>
+</section>
+
+<p class="stand">About a fifth of the world's oil passes through the Strait of Hormuz. When a tanker is attacked, seized or goes dark there, prices move within minutes. Gower Street puts the ships, the news and the prices in one place, and asks what a trader should actually do about it.</p>
+
+<figure class="hero">
+  <a href="https://gower-street-terminal-sg.onrender.com" target="_blank" rel="noopener"><div class="frame"><div class="img"><img src="img/gower.jpg" alt="The Gower Street website"></div></div></a>
+  <figcaption><b>Fig. 1</b> The website, with live risk for each chokepoint.</figcaption>
+</figure>
+
+<section class="record top" aria-label="Project record">
+  <div class="bar">Record</div>
+  <dl>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Began at</dt><dd>Agentverse 2026, Finance Track, with Google DeepMind and Jane Street</dd></div>
+    <div><dt>Built with</dt><dd>Node.js, Anthropic Claude, Leaflet, MapLibre</dd></div>
+    <div><dt>Links</dt><dd><a href="https://gower-street-terminal-sg.onrender.com" target="_blank" rel="noopener">Website</a> &middot; <a href="https://github.com/itsaminzare/gower-street-terminal" target="_blank" rel="noopener">Code</a></dd></div>
+  </dl>
+</section>
+
+<article class="col">
+  <h2>The question</h2>
+  <p>Gower Street began at a hackathon with one question: when a tanker is hit in the Persian Gulf, what should a trader do, and how would they know whether they were right? Over the following month I turned the hackathon build into a product.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li><b>Ships.</b> Tracks tankers live through Hormuz, Bab el-Mandeb, Suez and the Cape of Good Hope.</li>
+    <li><b>Incidents.</b> Flags ships going dark, GPS jamming, sanctioned tankers and ship-to-ship transfers as they happen.</li>
+    <li><b>Information.</b> Brings credited news, official statements from every side and market prices together.</li>
+    <li><b>Trade desk.</b> Claude proposes paper trades; code prices them and enforces hard risk limits; a human approves every one.</li>
+  </ul>
+</article>
+
+<div class="pair">
+  <figure>
+    <div class="frame"><div class="img"><img src="img/gower-overview.jpg" alt="The overview page of the terminal"></div></div>
+    <figcaption><b>Fig. 2</b> Overview: what matters right now, in one sentence.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><div class="img"><img src="img/gower-ships.jpg" alt="Live ship positions on a map"></div></div>
+    <figcaption><b>Fig. 3</b> Live ships, with tankers highlighted.</figcaption>
+  </figure>
+</div>
+
+<article class="col">
+  <h2>The evidence</h2>
+  <p>I tested the ideas on 20 Persian Gulf and Red Sea crises since 2019, out of sample and after trading costs.</p>
+</article>
+
+<section class="figures" aria-label="Results">
+  <div><b>20</b><span>crises since 2019, tested out of sample and after costs</span></div>
+  <div><b>+3.9<small style="font-size:.45em">pp</small></b><span>per incident over 20 trading days for fading escalation, against buy-and-hold</span></div>
+  <div><b>9 of 14</b><span>calls right. The AI alone showed no proven edge, so a human approves every trade.</span></div>
+</section>
+
+<div class="pair">
+  <figure>
+    <div class="frame"><div class="img"><img src="img/gower-desk.jpg" alt="The AI trade desk"></div></div>
+    <figcaption><b>Fig. 4</b> The AI trade desk: proposals, risk checks, a human decision.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><div class="img"><img src="img/gower-alerts.jpg" alt="Incident alerts beside the maps"></div></div>
+    <figcaption><b>Fig. 5</b> Incident alerts, each one placed on the map.</figcaption>
+  </figure>
+</div>
+
+<article class="col">
+  <h2>Why a human stays in charge</h2>
+  <p>The model contributes judgement only. Prices, costs, expected value and every risk limit are computed in code: at most 1% of the book per trade and 3% in total. Every action is written to an audit log, and no code path can place a real order.</p>
+</article>
+
+<a class="next" href="ethnocode.html">
+  <span class="caps">Next, No. 2</span>
+  <strong>EthnoCode &rarr;</strong>
+</a>
+
+<footer id="contact">
+  <span>&copy; 2026 Mohammadamin Zare</span>
+  <span><a href="https://www.linkedin.com/in/mohammadaminzare/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;/&nbsp; <a href="https://github.com/itsaminzare" target="_blank" rel="noopener">GitHub</a></span>
+</footer>
+
+<script src="fit.js"></script>
+</body>
+</html>
