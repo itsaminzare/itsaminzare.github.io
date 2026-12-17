@@ -23,12 +23,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body id="top">
 
 <nav class="tabs" aria-label="Main">
-  <a href="index.html" aria-current="page">Index</a>
+  <a href="#top" aria-current="page">Index</a>
   <a href="#work">Work</a>
-  <a href="about.html">About</a>
+  <a href="#about">About</a>
   <a href="#contact">Contact</a>
 </nav>
 
@@ -57,19 +57,55 @@
   </a>
 </section>
 
-<section class="record" id="about" aria-label="About">
+<section id="about" aria-label="About">
+<p class="stand">Right now I'm building Gower Street, which tells UK investors what the week's world news means for their ISA, in pounds. It began as a live terminal for the world's oil chokepoints.</p>
+
+<section class="record" aria-label="Record">
   <div class="bar">Record</div>
   <dl>
     <div><dt>Name</dt><dd>Mohammadamin Zare</dd></div>
     <div><dt>Based</dt><dd>London</dd></div>
-    <div><dt>Studying</dt><dd>University College London</dd></div>
-    <div><dt>Currently</dt><dd>Building Gower Street</dd></div>
+    <div><dt>Studying</dt><dd>BSc Anthropology, UCL, 2026 to 2029</dd></div>
+    <div><dt>Languages</dt><dd>Persian, English, Pashto; Arabic and Spanish (intermediate)</dd></div>
   </dl>
 </section>
 
-<footer id="contact">
+<article class="col">
+  <h2>What I make</h2>
+  <p>Gower Street began at Agentverse 2026, the Finance Track hackathon with Google DeepMind and Jane Street. It did not win. I kept building, and over the next month turned it into a live website and app, then tested whether the idea works on 20 crises since 2019. The AI on its own showed no proven edge, so the product is built around checks and human judgement rather than trust in the model.</p>
+  <p>Before that I built EthnoCode at an Anthropic Claude hackathon at UCL: a tool that codes field notes and interviews and checks every quote against the source, so an invented quotation cannot reach a write-up.</p>
+
+  <h2>Why anthropology</h2>
+  <p>The same habit runs through both projects. Before writing any code, look at how people actually work: how a trader reads a headline, how a researcher moves from notes to themes. The tool comes second.</p>
+
+  <h2>Before UCL</h2>
+  <p>I was President of the Student Council at Iran's Ministry of Education for three years, and graduated second of 176 at Mehraein Non-Profit School.</p>
+</article>
+
+<section class="chron" aria-label="Chronology">
+  <div class="bar">Chronology</div>
+  <ol>
+    <li><span class="yr">2026</span><span class="what">Gower Street</span><span class="note">World events priced for UK ISAs, in pounds. Began at Agentverse 2026, Finance Track, with Google DeepMind and Jane Street.</span></li>
+    <li><span class="yr">2026</span><span class="what">EthnoCode</span><span class="note">AI-assisted coding for field notes and interviews. Built at an Anthropic Claude hackathon at UCL.</span></li>
+    <li><span class="yr">2026</span><span class="what">Advanced Modular Nuclear Reactor Competition</span><span class="note">UCL team, University Sustainability Initiative, with Rolls-Royce as industry partner.</span></li>
+    <li><span class="yr">2026</span><span class="what">University College London</span><span class="note">BSc Anthropology. Academic Transition Mentor, Ethnographic Collection Curator, and Equality, Diversity and Inclusion Representative.</span></li>
+    <li><span class="yr">2025</span><span class="what">Salutatorian, Mehraein Non-Profit School</span><span class="note">Second of 176, with 19.70 out of 20.</span></li>
+    <li><span class="yr">2024</span><span class="what">Lester B. Pearson International Scholarship</span><span class="note">University of Toronto, with the International Merit Admission Award.</span></li>
+    <li><span class="yr">2023</span><span class="what">Presidential Essay Competition</span><span class="note">First place.</span></li>
+  </ol>
+</section>
+</section>
+
+<section class="reach" id="contact" aria-label="Contact">
+  <span class="caps">Contact</span>
+  <a href="https://www.linkedin.com/in/mohammadaminzare/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+  <a href="https://github.com/itsaminzare" target="_blank" rel="noopener">GitHub &#8599;</a>
+  <a href="mailto:mohammadamin.zare.25@ucl.ac.uk">Email &#8599;</a>
+</section>
+
+<footer>
   <span>&copy; 2026 Mohammadamin Zare</span>
-  <span><a href="https://www.linkedin.com/in/mohammadaminzare/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;/&nbsp; <a href="https://github.com/itsaminzare" target="_blank" rel="noopener">GitHub</a> &nbsp;/&nbsp; <a href="mailto:mohammadamin.zare.25@ucl.ac.uk">Email</a></span>
+  <span>London</span>
 </footer>
 
 <script src="fit.js"></script>

@@ -1,4 +1,5 @@
 /* Mohammadamin Zare: printed-matter style. White paper, black ink, Times and Helvetica, hairline rules. */
+html { scroll-behavior: smooth; } [id] { scroll-margin-top: 16px; }
 :root {
   --paper: #fff;
   --ink: #000;
@@ -145,3 +146,4 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .chron .note { grid-column: 2; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#about { display: block; margin-top: clamp(56px, 8vw, 120px); border-top: var(--rule); padding-top: clamp(28px, 4vw, 56px); }
