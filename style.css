@@ -55,7 +55,7 @@ figcaption { font: 400 12px/1.4 var(--sans); padding: 8px 2px 0; display: flex; 
 figcaption b { white-space: nowrap; }
 
 /* ---- the front page: two plates ---- */
-.plates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); padding: 0 var(--pad); margin-top: clamp(20px, 2.6vw, 36px); }
+.plates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); padding: 0 var(--pad); margin-top: clamp(72px, 12.5vw, 180px); }
 .plate { text-decoration: none; display: block; }
 .plate:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 .cap { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline; padding: 12px 2px 0; }
