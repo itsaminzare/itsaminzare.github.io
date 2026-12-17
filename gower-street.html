@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gower Street · Mohammadamin Zare</title>
-<meta name="description" content="Gower Street: live risk intelligence for the world's oil chokepoints, with an AI trade desk that a human approves.">
+<meta name="description" content="Gower Street: what this week's world news means for your ISA, in pounds. Claude reads the news; code does the maths; you decide.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://itsaminzare.github.io/gower-street.html">
 <meta property="og:title" content="Gower Street · Mohammadamin Zare">
-<meta property="og:description" content="Gower Street: live risk intelligence for the world's oil chokepoints, with an AI trade desk that a human approves.">
+<meta property="og:description" content="Gower Street: what this week's world news means for your ISA, in pounds. Claude reads the news; code does the maths; you decide.">
 <meta property="og:image" content="https://itsaminzare.github.io/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -46,11 +46,11 @@
   <p>World events, priced for your ISA, 2026</p>
 </section>
 
-<p class="stand">About a fifth of the world's oil passes through the Strait of Hormuz. When a tanker is attacked, seized or goes dark there, prices move within minutes. Gower Street puts the ships, the news and the prices in one place, and asks what a trader should actually do about it.</p>
+<p class="stand">Wars, tariffs, sanctions, elections, a Bank of England decision. Every week the news is full of events that could move a UK investor's savings, and almost nobody can say by how much. Gower Street takes the funds and shares in your ISA and tells you, in pounds, which of this week's events matter to you and which of your holdings drive it.</p>
 
 <figure class="hero">
-  <a href="https://gowerstreet.co.uk" target="_blank" rel="noopener"><div class="frame"><div class="img"><img src="img/gower.jpg" alt="The Gower Street website"></div></div></a>
-  <figcaption><b>Fig. 1</b> The website, with live risk for each chokepoint.</figcaption>
+  <a href="https://gowerstreet.co.uk/isa" target="_blank" rel="noopener"><div class="frame"><div class="img"><img src="img/gower-isa.jpg" alt="The My ISA page on Gower Street"></div></div></a>
+  <figcaption><b>Fig. 1</b> My ISA: this week's world events, measured against your own holdings.</figcaption>
 </figure>
 
 <section class="record top" aria-label="Project record">
@@ -58,60 +58,53 @@
   <dl>
     <div><dt>Year</dt><dd>2026</dd></div>
     <div><dt>Began at</dt><dd>Agentverse 2026, Finance Track, with Google DeepMind and Jane Street</dd></div>
-    <div><dt>Built with</dt><dd>Node.js, Anthropic Claude, Leaflet, MapLibre</dd></div>
+    <div><dt>Built with</dt><dd>Node.js, Anthropic Claude, PostgreSQL</dd></div>
     <div><dt>Links</dt><dd><a href="https://gowerstreet.co.uk" target="_blank" rel="noopener">Website</a> &middot; <a href="https://github.com/itsaminzare/gower-street" target="_blank" rel="noopener">Code</a></dd></div>
   </dl>
 </section>
 
 <article class="col">
-  <h2>The question</h2>
-  <p>Gower Street began at a hackathon with one question: when a tanker is hit in the Persian Gulf, what should a trader do, and how would they know whether they were right? Over the following month I turned the hackathon build into a product.</p>
-
-  <h2>What it does</h2>
+  <h2>How it works</h2>
   <ul>
-    <li><b>Ships.</b> Tracks tankers live through Hormuz, Bab el-Mandeb, Suez and the Cape of Good Hope.</li>
-    <li><b>Incidents.</b> Flags ships going dark, GPS jamming, sanctioned tankers and ship-to-ship transfers as they happen.</li>
-    <li><b>Information.</b> Brings credited news, official statements from every side and market prices together.</li>
-    <li><b>Trade desk.</b> Claude proposes paper trades; code prices them and enforces hard risk limits; a human approves every one.</li>
+    <li><b>Add your ISA.</b> Pick from 50 popular UK funds, trusts and shares and type roughly what each is worth. It stays in your browser, or in an encrypted account if you make one.</li>
+    <li><b>Claude reads the world.</b> Every hour it reads credited news, official statements and live shipping alerts, and keeps only the events that could move UK portfolios.</li>
+    <li><b>Code does the maths.</b> Five years of weekly prices show how each holding has really moved with world shares, oil, gold, the pound and gilts.</li>
+    <li><b>You see it in pounds.</b> For each event: what it could do to your ISA if it gets worse, which holdings drive that, and the sources behind it. Then you decide.</li>
   </ul>
 </article>
 
 <div class="pair">
   <figure>
-    <div class="frame"><div class="img"><img src="img/gower-overview.jpg" alt="The overview page of the terminal"></div></div>
-    <figcaption><b>Fig. 2</b> Overview: what matters right now, in one sentence.</figcaption>
+    <div class="frame"><div class="img"><img src="img/gower-events.jpg" alt="Events with their effect on an example ISA in pounds"></div></div>
+    <figcaption><b>Fig. 2</b> Each event, priced for the example ISA, with the holdings behind the number.</figcaption>
   </figure>
   <figure>
-    <div class="frame"><div class="img"><img src="img/gower-ships.jpg" alt="Live ship positions on a map"></div></div>
-    <figcaption><b>Fig. 3</b> Live ships, with tankers highlighted.</figcaption>
+    <div class="frame"><div class="img"><img src="img/gower-how.jpg" alt="How it works on the Gower Street website"></div></div>
+    <figcaption><b>Fig. 3</b> AI for judgement, code for the numbers, you for the decision.</figcaption>
   </figure>
 </div>
 
 <article class="col">
-  <h2>The evidence</h2>
-  <p>I tested the ideas on 20 Persian Gulf and Red Sea crises since 2019, out of sample and after trading costs.</p>
+  <h2>Where it began</h2>
+  <p>The first version was a live terminal for the world's oil chokepoints: tankers tracked through Hormuz, Bab el-Mandeb and Suez, incidents flagged as they happened, and an AI desk proposing paper trades for a human to approve. I tested its ideas on 20 Persian Gulf and Red Sea crises since 2019, out of sample and after costs.</p>
 </article>
 
 <section class="figures" aria-label="Results">
   <div><b>20</b><span>crises since 2019, tested out of sample and after costs</span></div>
   <div><b>+3.9<small style="font-size:.45em">pp</small></b><span>per incident over 20 trading days for fading escalation, against buy-and-hold</span></div>
-  <div><b>9 of 14</b><span>calls right. The AI alone showed no proven edge, so a human approves every trade.</span></div>
+  <div><b>9 of 14</b><span>calls right. The AI alone showed no proven edge.</span></div>
 </section>
 
-<div class="pair">
-  <figure>
-    <div class="frame"><div class="img"><img src="img/gower-desk.jpg" alt="The AI trade desk"></div></div>
-    <figcaption><b>Fig. 4</b> The AI trade desk: proposals, risk checks, a human decision.</figcaption>
-  </figure>
-  <figure>
-    <div class="frame"><div class="img"><img src="img/gower-alerts.jpg" alt="Incident alerts beside the maps"></div></div>
-    <figcaption><b>Fig. 5</b> Incident alerts, each one placed on the map.</figcaption>
-  </figure>
-</div>
+<figure class="hero">
+  <div class="frame"><div class="img"><img src="img/gower-ships.jpg" alt="Live ship positions on a map in the original terminal"></div></div>
+  <figcaption><b>Fig. 4</b> The original terminal: live tankers through the chokepoints.</figcaption>
+</figure>
 
 <article class="col">
-  <h2>Why a human stays in charge</h2>
-  <p>The model contributes judgement only. Prices, costs, expected value and every risk limit are computed in code: at most 1% of the book per trade and 3% in total. Every action is written to an audit log, and no code path can place a real order.</p>
+  <h2>Why it changed</h2>
+  <p>Traders already have terminals. What ordinary savers lack is a plain answer to "does this news affect me?". So I kept what the test supported, the news reading and the careful maths, and pointed it at the people who need it most: UK investors with an ISA.</p>
+  <h2>What it never does</h2>
+  <p>The model never puts a number on your money. It reads and judges; every figure is computed in code from real prices and shown with its working. There is no broker login, no buy or sell tips, and every event lists its sources. Gower Street is information, not advice.</p>
 </article>
 
 <a class="next" href="ethnocode.html">
