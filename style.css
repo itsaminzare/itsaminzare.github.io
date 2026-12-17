@@ -36,8 +36,9 @@ img { display: block; max-width: 100%; }
   border-top: var(--rule); border-bottom: var(--rule); margin-top: 14px; padding: 6px 0 5px;
 }
 .strap > * { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .02em; }
-.strap > :nth-child(2) { font: italic 400 14px var(--serif); text-transform: none; letter-spacing: 0; }
-.strap > :last-child { text-align: right; }
+/* a three-part strap italicises the middle; a two-part one keeps both ends plain */
+.strap > :nth-child(2):not(:last-child) { font: italic 400 14px var(--serif); text-transform: none; letter-spacing: 0; }
+.strap > :last-child { text-align: right; grid-column: 3; }
 .strap a { text-decoration: none; }
 .strap a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -49,8 +50,7 @@ img { display: block; max-width: 100%; }
 /* ---- framed images: black and white until you look closer ---- */
 .frame { border: var(--rule); padding: 10px; background: var(--paper); }
 .frame .img { aspect-ratio: 16 / 9; overflow: hidden; background: #eee; }
-.frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: grayscale(1) contrast(1.12) brightness(1.02); transition: filter .6s ease; }
-.frame:hover img, a:hover .frame img, a:focus-visible .frame img { filter: none; }
+.frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .frame.tall .img { aspect-ratio: 16 / 10; }
 figcaption { font: 400 12px/1.4 var(--sans); padding: 8px 2px 0; display: flex; gap: 10px; }
 figcaption b { white-space: nowrap; }
@@ -114,7 +114,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .tabs a { min-width: 0; padding: 5px 12px 4px; flex: 1; }
   .strap { grid-template-columns: 1fr auto; }
-  .strap > :nth-child(2) { display: none; }
+  .strap > :nth-child(2):not(:last-child) { display: none; }
+  .strap > :last-child { grid-column: 2; }
   .plates, .pair { grid-template-columns: 1fr; gap: 36px; }
   .record dl { grid-template-columns: 1fr 1fr; }
   .record dl > div:nth-child(2) { border-right: 0; }
@@ -143,3 +144,4 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .chron li { grid-template-columns: 4.5em 1fr; }
   .chron .note { grid-column: 2; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
