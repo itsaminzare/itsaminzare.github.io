@@ -55,8 +55,12 @@ figcaption { font: 400 12px/1.4 var(--sans); padding: 8px 2px 0; display: flex; 
 figcaption b { white-space: nowrap; }
 
 /* ---- the front page: two plates ---- */
-.plates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); padding: 0 var(--pad); margin-top: clamp(72px, 12.5vw, 180px); }
+.plates { display: grid; grid-template-columns: 1fr; gap: clamp(56px, 7vw, 110px); padding: 0 var(--pad); margin-top: clamp(72px, 12.5vw, 180px); }
 .plate { text-decoration: none; display: block; }
+.plates .frame .img { aspect-ratio: 16 / 10; }
+.plates .cap { padding-top: 18px; }
+.plates .cap h3 { font-size: clamp(30px, 3.6vw, 52px); }
+.plates .cap p { font-size: clamp(16px, 1.3vw, 19px); margin-top: 0; }
 .plate:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 .cap { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline; padding: 12px 2px 0; }
 .cap .no { font: 700 11px var(--sans); }
