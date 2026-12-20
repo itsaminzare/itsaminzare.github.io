@@ -131,7 +131,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chron { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); }
 .chron .bar { background: var(--ink); color: var(--paper); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; padding: 7px 10px; }
 .chron ol { list-style: none; }
-.chron li { display: grid; grid-template-columns: 8em 1fr 1.2fr; gap: 16px; padding: 10px; border-top: var(--rule); align-items: baseline; }
+.chron + .chron { margin-top: 28px; }
+.chron li { display: grid; grid-template-columns: 9em 1fr 1.4fr; gap: 16px; padding: 10px; border-top: var(--rule); align-items: baseline; }
 .chron li:first-child { border-top: 0; }
 .chron .yr { font: 700 13px var(--sans); font-variant-numeric: tabular-nums; }
 .chron .what { font: 700 17px/1.25 var(--serif); }
