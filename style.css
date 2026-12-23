@@ -150,3 +150,14 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #about { display: block; margin-top: clamp(56px, 8vw, 120px); border-top: var(--rule); padding-top: clamp(28px, 4vw, 56px); }
+
+/* ---- the roses beside the about text (bloom.js) ---- */
+.with-bloom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); padding: 0 var(--pad); margin-top: clamp(48px, 7vw, 96px); align-items: start; }
+.with-bloom .col { margin: 0; padding: 0; }
+.with-bloom .col h2:first-child { margin-top: 0; }
+.bloom .frame { display: block; width: 100%; cursor: pointer; appearance: none; border-radius: 0; }
+.bloom .frame:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+.bloom canvas { display: block; width: 100%; aspect-ratio: 4 / 5; background: #000; }
+.bloom.flat canvas { visibility: hidden; }
+.bloom.flat .frame { background: url(img/bloom.webp) center / cover content-box #000; }
+@media (max-width: 760px) { .with-bloom { grid-template-columns: 1fr; } }
