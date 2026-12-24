@@ -1,11 +1,10 @@
-/* Mohammadamin Zare: printed-matter style. White paper, black ink, Times and Helvetica, hairline rules. */
+/* Mohammadamin Zare: printed-matter style. White paper, black ink, one typeface, hairline rules. */
 html { scroll-behavior: smooth; } [id] { scroll-margin-top: 56px; }
 :root {
   --paper: #fff;
   --ink: #000;
   --grey: #8a8a8a;
   --rule: 1px solid #000;
-  --serif: "Tinos", "Times New Roman", Times, serif;
   --sans: "Arimo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --pad: clamp(16px, 3vw, 44px);
 }
@@ -17,16 +16,29 @@ img { display: block; max-width: 100%; }
 ::selection { background: #000; color: #fff; }
 .caps { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .02em; }
 
-/* ---- boxed tabs, as in a printed contents bar ---- */
-.tabs { display: flex; justify-content: center; position: sticky; top: 0; z-index: 5; background: var(--paper); }
-.tabs a {
-  font: 700 13px var(--serif); text-decoration: none; padding: 5px 22px 4px;
-  border: var(--rule); border-top: 0; margin-left: -1px; min-width: 96px; text-align: center;
+/* ---- the menu: one button, then four words the size of the name, over a blurred page (menu.js) ---- */
+.menu-open, .menu-close {
+  position: fixed; z-index: 6; top: 0; left: 50%; transform: translateX(-50%); cursor: pointer; border: 0; border-radius: 0;
+  background: var(--ink); color: var(--paper); font: 700 14px/1 var(--sans); letter-spacing: .02em; text-transform: uppercase; padding: 13px 26px 12px;
 }
-.tabs a:hover, .tabs a[aria-current] { background: var(--ink); color: var(--paper); }
+.menu-open:hover, .menu-close:hover { background: #333; }
+.menu-open:focus-visible, .menu-close:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: none; color: var(--ink); overflow: hidden; }
+.menu::backdrop { background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: menu-in .35s both; transition: background .25s; }
+.menu nav { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 34px; }
+.menu nav a {
+  font: 700 min(19.5vw, 24vh)/.86 var(--sans); letter-spacing: -.045em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  animation: word-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * .05s);
+}
+.menu nav a { transition: color .2s; -webkit-tap-highlight-color: transparent; }
+.menu nav a:hover, .menu nav a:focus-visible, .menu nav a:active { color: #fff; outline: 0; }
+.menu:has(nav a:hover, nav a:focus-visible, nav a:active)::backdrop { background: rgba(70,70,70,.5); } /* the page dims so a white word can be read */
+@keyframes menu-in { from { opacity: 0; } }
+@keyframes word-in { from { opacity: 0; transform: translateY(.35em); } }
+@media (prefers-reduced-motion: reduce) { .menu nav a, .menu::backdrop { animation: none; } }
 
 /* ---- masthead: the name, as wide as the page ---- */
-.mast { padding: calc(var(--pad) * .9) var(--pad) 0; }
+.mast { padding: calc(38px + var(--pad) * .7) var(--pad) 0; }
 .name {
   font: 700 100px/.8 var(--sans); letter-spacing: -.045em; text-transform: uppercase;
   white-space: nowrap; display: inline-block; margin-left: -.03em;
@@ -43,8 +55,8 @@ img { display: block; max-width: 100%; }
 
 /* ---- a headline set like a magazine page ---- */
 .head { text-align: center; padding: clamp(36px, 6vw, 84px) var(--pad) clamp(30px, 4.5vw, 64px); }
-.head h1, .head h2 { font: 700 clamp(32px, 4.4vw, 64px)/1 var(--serif); letter-spacing: -.02em; max-width: 17ch; margin: 0 auto; }
-.head p { font: 700 12px var(--serif); margin-top: 22px; }
+.head h1, .head h2 { font: 700 clamp(32px, 4.4vw, 64px)/1 var(--sans); letter-spacing: -.02em; max-width: 17ch; margin: 0 auto; }
+.head p { font: 700 12px var(--sans); margin-top: 22px; }
 
 /* ---- framed images: black and white until you look closer ---- */
 .frame { border: var(--rule); padding: 10px; background: var(--paper); }
@@ -64,10 +76,10 @@ figcaption b { white-space: nowrap; }
 .plate:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 .cap { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline; padding: 12px 2px 0; }
 .cap .no { font: 700 11px var(--sans); }
-.cap h3 { font: 700 clamp(22px, 2.2vw, 30px)/1 var(--serif); letter-spacing: -.01em; }
+.cap h3 { font: 700 clamp(22px, 2.2vw, 30px)/1 var(--sans); letter-spacing: -.01em; }
 .cap .go { font: 700 11px var(--sans); text-transform: uppercase; }
 .plate:hover .go { text-decoration: underline; text-underline-offset: 3px; }
-.cap p { grid-column: 2 / 4; font: 400 15px/1.4 var(--serif); max-width: 46ch; margin-top: -6px; }
+.cap p { grid-column: 2 / 4; font: 400 15px/1.4 var(--sans); max-width: 46ch; margin-top: -6px; }
 
 /* ---- facts, ruled like an archive record ---- */
 .record { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); }
@@ -81,11 +93,11 @@ figcaption b { white-space: nowrap; }
 .record dd a { text-underline-offset: 2px; }
 
 /* ---- a project page: standfirst, narrow column, figures ---- */
-.stand { max-width: 620px; margin: 0 auto; padding: 0 var(--pad); font: 700 17px/1.4 var(--serif); text-align: left; }
+.stand { max-width: 620px; margin: 0 auto; padding: 0 var(--pad); font: 700 17px/1.4 var(--sans); text-align: left; }
 .stand em { font-style: italic; }
 .hero { padding: clamp(30px, 4vw, 56px) var(--pad); }
-.col { max-width: 520px; margin: 0 auto; padding: 0 var(--pad); font: 400 17px/1.5 var(--serif); }
-.col h2 { font: 700 17px/1.4 var(--serif); margin: 2.2em 0 .5em; }
+.col { max-width: 520px; margin: 0 auto; padding: 0 var(--pad); font: 400 17px/1.5 var(--sans); }
+.col h2 { font: 700 17px/1.4 var(--sans); margin: 2.2em 0 .5em; }
 .col p + p { margin-top: .9em; }
 .col ul { list-style: none; margin-top: .6em; }
 .col li { padding: 7px 0; border-top: var(--rule); }
@@ -98,13 +110,13 @@ figcaption b { white-space: nowrap; }
 .figures { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 64px) var(--pad); border-top: var(--rule); border-bottom: var(--rule); }
 .figures > div { padding: 18px 16px 16px; border-right: var(--rule); }
 .figures > div:last-child { border-right: 0; }
-.figures b { display: block; font: 700 clamp(40px, 5.4vw, 80px)/1 var(--serif); letter-spacing: -.03em; }
-.figures span { display: block; margin-top: 10px; font: 400 14px/1.35 var(--serif); max-width: 28ch; }
+.figures b { display: block; font: 700 clamp(40px, 5.4vw, 80px)/1 var(--sans); letter-spacing: -.03em; }
+.figures span { display: block; margin-top: 10px; font: 400 14px/1.35 var(--sans); max-width: 28ch; }
 
 /* the next project, set large */
 .next { display: block; text-decoration: none; margin: clamp(48px, 7vw, 96px) var(--pad) 0; border-top: var(--rule); padding-top: 12px; }
 .next .caps { display: block; }
-.next strong { display: block; font: 700 clamp(44px, 8vw, 128px)/1 var(--serif); letter-spacing: -.035em; margin-top: 8px; }
+.next strong { display: block; font: 700 clamp(44px, 8vw, 128px)/1 var(--sans); letter-spacing: -.035em; margin-top: 8px; }
 .next:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 10px; }
 
 footer {
@@ -115,7 +127,6 @@ footer a { text-decoration: none; }
 footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 760px) {
-  .tabs a { min-width: 0; padding: 5px 12px 4px; flex: 1; }
   .strap { grid-template-columns: 1fr auto; }
   .strap > :nth-child(2):not(:last-child) { display: none; }
   .strap > :last-child { grid-column: 2; }
@@ -139,10 +150,10 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chron li { display: grid; grid-template-columns: 9em 1fr 1.4fr; gap: 16px; padding: 10px; border-top: var(--rule); align-items: baseline; }
 .chron li:first-child { border-top: 0; }
 .chron .yr { font: 700 13px var(--sans); font-variant-numeric: tabular-nums; }
-.chron .what { font: 700 17px/1.25 var(--serif); }
+.chron .what { font: 700 17px/1.25 var(--sans); }
 .chron .note { font: 400 13px/1.4 var(--sans); color: #333; }
 .reach { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border-top: var(--rule); padding-top: 12px; }
-.reach a { display: block; font: 700 clamp(40px, 6vw, 96px)/1.05 var(--serif); letter-spacing: -.03em; text-decoration: none; border-bottom: var(--rule); padding: 6px 0 10px; }
+.reach a { display: block; font: 700 clamp(40px, 6vw, 96px)/1.05 var(--sans); letter-spacing: -.03em; text-decoration: none; border-bottom: var(--rule); padding: 6px 0 10px; }
 .reach a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 10px; }
 @media (max-width: 760px) {
   .chron li { grid-template-columns: 4.5em 1fr; }
@@ -151,11 +162,10 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #about { display: block; margin-top: clamp(56px, 8vw, 120px); border-top: var(--rule); padding-top: clamp(28px, 4vw, 56px); }
 
-/* ---- roses behind the whole page, growing from the bottom left to the top right (roses.js) ---- */
-#roses { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; z-index: -1; pointer-events: none; transition: opacity .6s, filter .6s; }
-#roses.back { opacity: .42; filter: saturate(.75); } /* softer once there is text over them, but still roses */
-#butterflies { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; transition: opacity .6s; }
-#roses.back + #butterflies { opacity: .45; }
-.opening { height: calc(100vh - 230px); height: calc(100svh - 230px); min-height: 320px; }
+/* ---- roses and butterflies behind the whole page, growing from the bottom left to the top right (roses.js) ---- */
+#roses { position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: opacity .6s; }
+#roses.back { opacity: .17; } /* softer once there is text over them, but still roses */
+#roses > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; }
+.opening { height: calc(100vh - 250px); height: calc(100svh - 250px); min-height: 320px; }
 .opening + .plates { margin-top: 0; }
-@media (max-width: 760px) { .opening { height: calc(100svh - 130px); } }
+@media (max-width: 760px) { .opening { height: calc(100svh - 150px); } }

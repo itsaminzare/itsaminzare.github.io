@@ -20,17 +20,21 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=hlines">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
-<nav class="tabs" aria-label="Main">
-  <a href="index.html">Index</a>
-  <a href="index.html#work" aria-current="page">Work</a>
-  <a href="index.html#about">About</a>
-  <a href="#contact">Contact</a>
-</nav>
+<button class="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <button class="menu-close" type="button">Close</button>
+  <nav aria-label="Main">
+    <a href="index.html" style="--i:0">Index</a>
+    <a href="index.html#work" style="--i:1">Work</a>
+    <a href="index.html#about" style="--i:2">About</a>
+    <a href="#contact" style="--i:3">Contact</a>
+  </nav>
+</dialog>
 
 <header class="mast">
   <p class="name" id="name"><a href="index.html">Mohammadamin Zare</a></p>
@@ -115,6 +119,7 @@
   <span>London</span>
 </footer>
 
-<script src="fit.js"></script>
+<script src="fit.js?v=11"></script>
+<script src="menu.js?v=11"></script>
 </body>
 </html>
