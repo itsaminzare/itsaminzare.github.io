@@ -1,4 +1,4 @@
-// Northern lights drawn live, printed in the same dots as the flowers. "growth" is how far the curtains have unrolled,
+// Northern lights drawn live, painted as the petals are and printed in the same dots. "growth" is how far the curtains have unrolled,
 // "clock" is the air: they fold, ripple and shimmer at every stage of it.
 window.makeAurora = (canvas, TALL) => {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
@@ -7,7 +7,7 @@ window.makeAurora = (canvas, TALL) => {
 precision highp float;
 layout(location=0) in vec2 uv; // along the curtain, up it
 uniform float clock, growth, wide; uniform vec4 a, b; // a: left, right, foot, height; b: folds, phase, start, slope
-out float vS, vV, vOn, vTurn;
+out float vS, vV, vOn, vTurn, vFold;
 float ease(float x){ x = clamp(x, 0., 1.); return clamp(x*x*x*(x*(x*6.-15.)+10.), 0., 1.); }
 void main(){
   float s = uv.x, v = uv.y, t = clock, on = ease((growth - b.z)/7.5);
@@ -16,12 +16,12 @@ void main(){
   float y = a.z + b.w*s + sin(slow)*.17 + cos(turn)*.045 + sin(s*11. - t*.31 + b.y)*.025;
   float h = a.w*(.72 + .28*sin(s*6.3 + b.y*3. + t*.17))*(.80 + .20*cos(turn))*mix(.15, 1., on);
   x += v*h*(x*.16 + .05*sin(t*.13 + b.y));                                                // the rays spread as they rise
-  vS = s; vV = v; vTurn = cos(turn); float reach = on*1.22;
+  vS = s; vV = v; vTurn = cos(turn); vFold = sin(turn); float reach = on*1.22;
   vOn = smoothstep(reach, reach - .22, s) * smoothstep(0., .05, s) * smoothstep(1., .90, s) * smoothstep(0., .08, on);
   gl_Position = vec4(x*(wide > .5 ? 1. : 1.5), y + v*h, 0., 1.);
 }`;
   const CURTAIN_F = `#version 300 es
-precision highp float; in float vS, vV, vOn, vTurn; uniform float clock; uniform vec4 b; out vec4 c;
+precision highp float; in float vS, vV, vOn, vTurn, vFold; uniform float clock; uniform vec4 b; out vec4 c;
 float h1(float x){ return fract(sin(x*127.1)*43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(h1(i), h1(i+1.), f); }
 void main(){
@@ -30,10 +30,15 @@ void main(){
   float top = mix(.45, 1., n1(s*26. + clock*.28)), v = vV/top;                            // some rays reach higher than others
   float body = smoothstep(0., .07, vV) * pow(max(0., 1.-v), 1.35), hem = smoothstep(0., .03, vV)*exp(-vV*16.);
   float ink = (body*(.30 + 1.0*ray*ray*1.9) + hem*.55) * vOn * (.78 + .22*vTurn);
-  vec3 green = vec3(.16,.80,.52), teal = vec3(.12,.66,.82), violet = vec3(.48,.25,.90), rose = vec3(.93,.36,.70);
+  vec3 green = vec3(.18,.68,.44), teal = vec3(.16,.62,.70), violet = vec3(.52,.32,.82), rose = vec3(.95,.38,.56);  // the leaves, the butterflies, the petals
   vec3 hue = mix(green, teal, smoothstep(.04,.30,v)); hue = mix(hue, violet, smoothstep(.22,.62,v)); hue = mix(hue, rose, smoothstep(.66,1.,v)*.8);
   hue = mix(hue, vec3(.55,.92,.50), hem*.45);
-  c = vec4(mix(vec3(1.), hue, clamp(ink, 0., .92)), 1.);                                  // laid over each other like coloured glass
+  float lit = max(0., dot(normalize(vec3(vFold*.85, .30, .55 + .35*vTurn)), normalize(vec3(-.45,.75,.62))));  // the petals' lamp, from the upper left
+  vec3 deep = hue*hue*.55, pale = mix(hue, vec3(1.,.97,.95), .60);
+  hue = mix(mix(deep, hue, .30), hue, smoothstep(.10,.55,lit)); hue = mix(hue, pale, smoothstep(.62,.98,lit)*.70);
+  float veins = smoothstep(.60,.82,n1(s*150. + sin(v*3.)*1.5))*smoothstep(.03,.16,vV)*(1.-smoothstep(.45,.85,v)); hue = mix(hue, deep, veins*.20);
+  hue = mix(hue, pale, exp(-vV*48.)*.60); ink = ink*(1.12 + .30*(1.-lit));      // a pale rim, as on a petal
+  c = vec4(mix(vec3(1.), hue, clamp(ink, 0., .96)), 1.);                                  // laid over each other like coloured glass
 }`;
   const QUAD = `#version 300 es
 layout(location=0) in vec2 p; out vec2 q; void main(){ q = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
