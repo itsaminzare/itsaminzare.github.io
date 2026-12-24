@@ -14,7 +14,7 @@ uniform vec4 pose;   // tilt towards us, lean, turn, start time
 mat3 rx(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
 mat3 ry(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
 mat3 rz(float a){ float c=cos(a), s=sin(a); return mat3(c,s,0., -s,c,0., 0.,0.,1.); }
-float ease(float a, float b, float x){ x = clamp((x-a)/(b-a), 0., 1.); return x*x*x*(x*(x*6.-15.)+10.); }
+float ease(float a, float b, float x){ x = clamp((x-a)/(b-a), 0., 1.); return clamp(x*x*x*(x*(x*6.-15.)+10.), 0., 1.); } // never a hair over 1: a leaf would vanish for a frame
 vec3 sway(vec3 p){ float h = max(0., p.y + 1.5); p.x += (sin(clock*2.*O + p.y*.6 + p.x*.35)*.030 + sin(clock*5.*O + p.x*1.3)*.007)*h*h*.5; p.y += sin(clock*3.*O + p.x*.7)*.012*h*h*.5; p.z += cos(clock*2.*O + p.x*.5)*.018*h*h*.5; return p; }
 mat3 facing(){ return rz(pose.y) * rx(pose.x + sin(clock*2.*O + pose.w*3.)*.045) * ry(pose.z + sin(clock*O + pose.w)*.13 + sin(clock*3.*O + pose.w*2.)*.03); }
 vec4 project(vec3 p){ p = sway(p); float w = 1. - p.z*.13; return vec4(p.x/aspect*.62, p.y*.62 - .03, -p.z*.2*w, w); }
@@ -84,18 +84,18 @@ void main(){
 layout(location=0) in vec3 p; layout(location=1) in vec3 nrm; layout(location=2) in vec3 mid; layout(location=3) in vec3 g; // start, side, kind
 uniform vec4 pull; out vec3 vN; out float vSide, vKind;
 void main(){ float k = ease(g.x, g.x+(g.z < .1 ? .20 : .9), time); vN = nrm; vSide = g.y; vKind = g.z; vec3 at = mix(mid, p, k); gl_Position = project(mix(pull.xyz, at, pull.w)); }`;
-  // A leaf starts rolled up on itself, unrolls while it lengthens, broadens last, then stirs in the air
+  // A leaf starts folded and slightly curled, already pointing where it will end up, lengthens, broadens last, then stirs in the air
   const LEAF_V = COMMON + `
 layout(location=0) in vec2 uv;
 uniform vec3 root, dir, up; uniform vec4 shape; uniform float seedL; // length, half width, start, droop
 out vec3 vN; out vec2 vUV; out float vGrow;
 vec3 leaf(vec2 q, float k){
-  float u = q.x, v = q.y, ds = v/14., roll = pow(1.-k, 1.35);
+  float u = q.x, v = q.y, ds = v/14., roll = pow(max(0., 1.-k), 1.35);
   vec3 S = normalize(cross(dir, up)), U = normalize(cross(S, dir)), p = vec3(0.);
   float air = sin(clock*3.*O + seedL)*.10 + sin(clock*5.*O + seedL*2.3)*.045, side = sin(clock*2.*O + seedL*1.7)*.07 + (fract(seedL*.37)-.5)*.5;
   float ph = .30 + roll*.5;
   for (int i=0; i<14; i++) { float t = (float(i)+.5)*ds;
-    ph = .30 - shape.w*2.1*t*mix(.6,1.,t) + air*t + roll*(.5 + 4.6*t);
+    ph = .30 - shape.w*2.1*t*mix(.6,1.,t) + air*t + roll*(.10 + .75*t);
     p += (dir*cos(ph) + U*sin(ph) + S*side*t)*ds; }
   p *= shape.x*mix(.22*smoothstep(0., .06, k), 1., k);
   vec3 N = -dir*sin(ph) + U*cos(ph);
