@@ -426,6 +426,7 @@ void main(){
   // last flowers to open first, and what is left keeps closer and closer in.
   const near = (f) => HEADS.reduce((a, h) => (Math.hypot(h.at[0] - f.c[0], (h.at[1] - f.c[1]) * .6) < Math.hypot(a.at[0] - f.c[0], (a.at[1] - f.c[1]) * .6) ? h : a));
   if (TINY && !TALL) flies.forEach((f) => { if (f.c[1] > -0.6 && f.c[0] < 0.9) f.c[0] = 0.9; }); // clear of the words
+  if (TINY && TALL) flies.forEach((f) => { f.c[1] = Math.min(f.c[1], -0.25); });
   if (!TALL) flies[11].born = [3.45, 0.35, 0.5, 8.4];
   const shown = (TALL ? [2, 3, 6] : [0, 2, 7, 11]).map((i) => { const f = flies[i], hidden = i % 2 === 1 && i !== 11; return { ...f, head: near(f), at: f.born[3], fly: hidden ? 1 : 0, stay: hidden ? 0 : 1 }; });
   shown.slice().sort((a, b) => a.head.pose[3] - b.head.pose[3]).forEach((f, i, all) => { f.leaves = 4 + 4.4 * i / Math.max(1, all.length - 1); });
