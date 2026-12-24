@@ -61,10 +61,11 @@ void main(){
   const PETAL_F = `#version 300 es
 precision highp float;
 in vec3 vN; in vec2 vUV; in float vCrown, vOpen, vSeed; out vec4 c;
+float lamp(vec3 n, vec3 l){ return mix(max(0., dot(-n,l)), max(0., dot(n,l)), smoothstep(-.35,.35,n.z)); }
 void main(){
-  vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; if (n.z < 0.) n = -n;
+  vec3 n = vN/max(length(vN),.05);
   float v = vUV.y, u = vUV.x, edge = max(smoothstep(.93,1.,v), smoothstep(.93,1.,abs(u))*smoothstep(.30,.6,v));
-  float lit = max(0., dot(n, normalize(vec3(-.45,.75,.62))));
+  float lit = lamp(n, normalize(vec3(-.45,.75,.62)));
   vec3 deep = vec3(.42,.03,.17), pink = vec3(.95,.40,.57), pale = vec3(1.,.72,.80), throat = vec3(1.,.86,.62);
   vec3 col = mix(pink, pale, smoothstep(.45,1.,v)*(.45+.3*vSeed));
   col = mix(deep*1.5, col, mix(.62, 1., smoothstep(.22,.55,v)));                      // deeper towards the throat
@@ -105,27 +106,29 @@ vec3 leaf(vec2 q, float k){
 }
 void main(){
   float k = ease(shape.z, shape.z+2.4, time), e = .014; vec2 q = uv;
-  vec3 a = leaf(q+vec2(e,0.),k)-leaf(q-vec2(e,0.),k), b = leaf(vec2(q.x,min(1.,q.y+e)),k)-leaf(vec2(q.x,max(0.,q.y-e)),k);
-  vN = normalize(cross(a,b)+1e-7); vUV = uv; vGrow = k; gl_Position = project(leaf(q,k)); if (time < shape.z) gl_Position = vec4(2.,2.,2.,1.);
+  vec2 i = vec2(q.x, clamp(q.y, .06, .92)); vec3 a = leaf(i+vec2(e,0.),k)-leaf(i-vec2(e,0.),k), b = leaf(i+vec2(0.,e),k)-leaf(i-vec2(0.,e),k);
+  vN = normalize(cross(normalize(a+1e-7), normalize(b+1e-7))+1e-5); vUV = uv; vGrow = k; gl_Position = project(leaf(q,k)); if (time < shape.z) gl_Position = vec4(2.,2.,2.,1.);
 }`;
   const LEAF_F = `#version 300 es
 precision highp float; in vec3 vN; in vec2 vUV; in float vGrow; uniform float seedL; out vec4 c;
+float lamp(vec3 n, vec3 l){ return mix(max(0., dot(-n,l)), max(0., dot(n,l)), smoothstep(-.35,.35,n.z)); }
 void main(){
-  vec3 n = normalize(vN); if (n.z < 0.) n = -n; float u = vUV.x, v = vUV.y, au = abs(u), hue = fract(seedL*.613);
-  float lit = max(0., dot(n, normalize(vec3(-.45,.72,.60)))), shine = pow(max(0., dot(n, normalize(vec3(-.25,.45,.86)))), 14.);
+  vec3 n = vN/max(length(vN),.05); float u = vUV.x, v = vUV.y, au = abs(u), fu = fwidth(u), fv = fwidth(v - au*.16), hue = fract(seedL*.613);
+  float lit = lamp(n, normalize(vec3(-.45,.72,.60))), shine = pow(lamp(n, normalize(vec3(-.25,.45,.86))), 14.);
   vec3 dark = mix(vec3(.03,.17,.13), vec3(.06,.20,.10), hue), mid = mix(vec3(.13,.46,.33), vec3(.24,.50,.26), hue), young = vec3(.52,.68,.36);
   vec3 col = mix(dark, mid, smoothstep(.05,.95,lit));
   col = mix(col, young, .20*smoothstep(.45,1.,v) + .35*(1.-vGrow));                          // lighter at the tip and while it is new
-  float ribs = pow(.5+.5*cos((v - au*.16)*62.), 5.)*smoothstep(.06,.25,au)*(1.-smoothstep(.75,1.,au));
+  float ribs = pow(.5+.5*cos((v - au*.16)*62.), 5.)*smoothstep(.06,.25,au)*(1.-smoothstep(.75,1.,au))*(1.-smoothstep(.012,.028,fv));
   col += vec3(.16,.24,.15)*ribs*.38;                                                        // fine side veins
   col *= mix(.80, 1., smoothstep(.0,.34,au));
-  col = mix(col, vec3(.72,.82,.58), (1.-smoothstep(.02,.085,au))*(1.-.6*v)*.85);             // the pale midrib
-  col += vec3(.55,.66,.55)*shine*.22 + vec3(.30,.40,.26)*smoothstep(.86,1.,au)*.22;
+  col = mix(col, vec3(.72,.82,.58), (1.-smoothstep(.02,max(.085,fu*2.5),au))*(1.-.6*v)*.85*min(1.,.11/max(fu,.001)));             // the pale midrib
+  col += vec3(.55,.66,.55)*shine*.22 + vec3(.30,.40,.26)*smoothstep(.86,1.,au)*.22*(1.-smoothstep(.10,.30,fu));
   c = vec4(col, 1.);
 }`;
   const GREEN_F = `#version 300 es
 precision highp float; in vec3 vN; in float vSide, vKind; out vec4 c;
-void main(){ vec3 n = normalize(vN); if (n.z<0.) n=-n; float lit = max(0., dot(n, normalize(vec3(-.5,.6,.65))));
+float lamp(vec3 n, vec3 l){ return mix(max(0., dot(-n,l)), max(0., dot(n,l)), smoothstep(-.35,.35,n.z)); }
+void main(){ vec3 n = vN/max(length(vN),.05); float lit = lamp(n, normalize(vec3(-.5,.6,.65)));
   vec3 stem = mix(vec3(.16,.05,.07), vec3(.62,.30,.30), lit), leaf = mix(vec3(.02,.08,.06), vec3(.16,.42,.30), lit);
   leaf += vec3(.34,.52,.36)*(smoothstep(.16,.0,abs(vSide))*.55 + smoothstep(.88,1.,abs(vSide))*.22);
   c = vec4(mix(stem, leaf, vKind), 1.); }`;
@@ -373,7 +376,7 @@ void main(){
   const soft = { f: gl.createFramebuffer() }, scene = target(), cells = TALL ? [192, 384] : [512, 288], aspect = TALL ? .5 : 16 / 9;
   canvas.width = TALL ? 576 : 1536; canvas.height = TALL ? 1152 : 864; shape(scene, cells[0] * 2, cells[1] * 2);
   soft.w = scene.w; soft.h = scene.h; gl.bindFramebuffer(gl.FRAMEBUFFER, soft.f);
-  for (const [at, kind] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 2, kind, soft.w, soft.h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); }
+  for (const [at, kind] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, kind, soft.w, soft.h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); }
   const into = (o) => { gl.bindFramebuffer(gl.FRAMEBUFFER, o ? o.f : null); gl.viewport(0, 0, o ? o.w : canvas.width, o ? o.h : canvas.height); };
   const common = (pr, time, clock, f) => {
     gl.uniform1f(pr.u("time"), time); gl.uniform1f(pr.u("clock"), clock); gl.uniform1f(pr.u("aspect"), aspect);
