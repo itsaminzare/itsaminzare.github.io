@@ -2,10 +2,18 @@
 (() => {
   const menu = document.getElementById("menu"), open = document.querySelector(".menu-open");
   if (!menu || !open) return;
-  const close = () => { if (menu.open) menu.close(); };
+  const still = matchMedia("(prefers-reduced-motion: reduce)"); let leaving = 0;
+  // Closing plays the opening backwards, and the page starts moving again as the blur lifts
+  const close = () => {
+    if (!menu.open || leaving) return;
+    if (still.matches) return menu.close();
+    menu.classList.add("closing"); wake(); leaving = setTimeout(() => menu.close(), 600);
+  };
   let resting = []; // nothing moves behind the blur while the menu is open, which keeps it light
+  const wake = () => { resting.forEach((v) => v.play().catch(() => {})); resting = []; };
   open.addEventListener("click", () => { resting = [...document.querySelectorAll("video")].filter((v) => !v.paused); resting.forEach((v) => v.pause()); menu.showModal(); });
-  menu.addEventListener("close", () => { resting.forEach((v) => v.play().catch(() => {})); });
+  menu.addEventListener("close", () => { clearTimeout(leaving); leaving = 0; menu.classList.remove("closing"); wake(); });
+  menu.addEventListener("cancel", (ev) => { ev.preventDefault(); close(); }); // Escape
   menu.addEventListener("click", close); // every click inside ends here: a word, Close, or the space around them
   // The page stays put behind the menu. Its scrollbar is left alone: hiding it would widen the page and make everything jump
   for (const e of ["wheel", "touchmove"]) menu.addEventListener(e, (ev) => { if (!ev.ctrlKey && !(ev.touches?.length > 1)) ev.preventDefault(); }, { passive: false });
