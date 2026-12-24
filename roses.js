@@ -5,8 +5,8 @@
   const box = document.getElementById("roses");
   if (!box) return;
   const size = matchMedia("(orientation: portrait)").matches ? "tall" : "wide";
-  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/garden-${size}.webp?v=11`; box.replaceChildren(i); };
-  const video = (part) => { const v = document.createElement("video"); v.muted = v.playsInline = true; v.tabIndex = -1; v.preload = "auto"; v.src = `img/garden-${size}-${part}.mp4?v=11`; return v; };
+  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/garden-${size}.webp?v=13`; box.replaceChildren(i); };
+  const video = (part) => { const v = document.createElement("video"); v.muted = v.playsInline = true; v.tabIndex = -1; v.preload = "auto"; v.src = `img/garden-${size}-${part}.mp4?v=13`; return v; };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) still();
   else {
     const opening = video("open"); box.append(opening);
