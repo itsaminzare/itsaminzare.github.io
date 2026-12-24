@@ -27,14 +27,14 @@ img { display: block; max-width: 100%; }
 /* Menu turns into Close: the words cross over while the two lines swing into a cross, and all of it runs back on closing */
 .menu-close::before, .menu-close::after { content: ""; position: absolute; right: 0; top: 23px; width: 26px; height: 2px; border: 0; background: var(--ink); }
 .menu-close { padding-right: 36px; }
-.menu-close::before { transform: rotate(45deg); animation: line-a .35s cubic-bezier(.2,.8,.2,1); }
-.menu-close::after { transform: rotate(-45deg); animation: line-b .35s cubic-bezier(.2,.8,.2,1); }
+.menu-close::before { transform: rotate(45deg); animation: line-a .5s cubic-bezier(.3,.1,.1,1); }
+.menu-close::after { transform: rotate(-45deg); animation: line-b .5s cubic-bezier(.3,.1,.1,1); }
 .menu-close span { animation: label-in .2s ease .1s both; }
 @keyframes line-a { from { transform: translateY(-6px); } }
 @keyframes line-b { from { transform: translateY(6px); } }
 @keyframes label-in { from { opacity: 0; } }
-.menu.closing .menu-close::before { animation: line-a-back .35s cubic-bezier(.2,.8,.2,1) both; }
-.menu.closing .menu-close::after { animation: line-b-back .35s cubic-bezier(.2,.8,.2,1) both; }
+.menu.closing .menu-close::before { animation: line-a-back .5s cubic-bezier(.3,.1,.1,1) both; }
+.menu.closing .menu-close::after { animation: line-b-back .5s cubic-bezier(.3,.1,.1,1) both; }
 .menu.closing .menu-close span { animation: label-out .12s ease both; }
 @keyframes line-a-back { to { transform: translateY(-6px); } }
 @keyframes line-b-back { to { transform: translateY(6px); } }
@@ -47,27 +47,27 @@ img { display: block; max-width: 100%; }
 .moved .menu-open::before { opacity: 1; }
 .menu-open:focus-visible, .menu-close:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 .menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: none; color: var(--ink); overflow: hidden; }
-.menu::backdrop { background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: menu-in .35s both; transition: background .25s; }
+.menu::backdrop { background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: menu-in .6s ease both; transition: background .4s ease; }
 .menu nav { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .menu nav a {
   font: 700 min(19.5vw, 24vh)/.86 var(--sans); letter-spacing: -.045em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
-  animation: word-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * .05s);
+  -webkit-tap-highlight-color: transparent; will-change: transform, opacity;
+  /* each word glides up one after another, easing off gently; closing early turns it round from wherever it has got to */
+  transition: transform .9s cubic-bezier(.25,.1,.1,1) calc(var(--i) * .06s), opacity .6s ease calc(var(--i) * .06s), color .35s ease;
 }
-.menu nav a { transition: color .2s; -webkit-tap-highlight-color: transparent; }
+@starting-style { .menu[open] nav a { opacity: 0; transform: translateY(.3em); } }
 .menu nav a:hover, .menu nav a:focus-visible, .menu nav a:active { color: #fff; outline: 0; }
 .menu:has(nav a:hover, nav a:focus-visible, nav a:active)::backdrop { background: rgba(70,70,70,.5); } /* the page dims so a white word can be read */
 @keyframes menu-in { from { opacity: 0; } }
-@keyframes word-in { from { opacity: 0; transform: translateY(.35em); } }
-/* closing: the words go back down, last one first, on the opening's own curve, so they move the moment you press; the blur lifts with them */
+/* closing: the words glide back down, last one first, from the moment you press; the blur lifts with them */
 .menu.closing nav { pointer-events: none; }
-.menu.closing nav a { animation: word-out .32s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc((3 - var(--i)) * .03s); will-change: transform, opacity; }
-.menu.closing::backdrop { animation: menu-out .35s ease both; }
+.menu.closing nav a { opacity: 0; transform: translateY(.3em); transition: transform .55s cubic-bezier(.3,.1,.3,1) calc((3 - var(--i)) * .035s), opacity .4s ease calc((3 - var(--i)) * .035s), color .35s ease; }
+.menu.closing::backdrop { animation: menu-out .6s ease both; }
 @keyframes menu-out { to { opacity: 0; } }
-@keyframes word-out { to { opacity: 0; transform: translateY(.35em); } }
 .menu-open { transition: color .2s ease .1s; }
 html:has(.menu[open]) .menu-open::after { opacity: 0; }
 html:has(.menu[open]:not(.closing)) .menu-open { color: transparent; transition: color .12s ease; }
-@media (prefers-reduced-motion: reduce) { .menu nav a, .menu::backdrop, .menu-close::before, .menu-close::after, .menu-close span { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .menu nav a, .menu::backdrop, .menu-close::before, .menu-close::after, .menu-close span { animation: none; transition: none; } }
 
 /* ---- masthead: the name, as wide as the page ---- */
 .mast { padding: 54px var(--pad) 0; }
@@ -201,7 +201,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .opening + .plates { margin-top: 0; }
 @media (max-width: 760px) { .opening { height: calc(100svh - 150px); } }
 
-/* the line under the name on the front page: the flowers behind it are blurred, so the words stay clear */
+/* the line under the name, the same on every page: the artwork behind it is blurred, so the words stay clear */
 .strap.lead { background: rgba(255,255,255,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 7px 0 6px; }
 .strap.lead > * { font-size: clamp(12px, .92vw, 15px); line-height: 1.15; letter-spacing: 0; }
 .opening { height: calc(100svh - 242px); }
@@ -254,12 +254,16 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   #roses { bottom: auto !important; height: calc(100vh + 40px); height: calc(100lvh + 40px); }
 }
 
-/* ---- laptops, front page: the name on one line, almost edge to edge ---- */
+/* ---- laptops: the name on one line, almost edge to edge ---- */
 @media (min-width: 761px) and (min-height: 501px) {
-  .mast:has(h1), body:has(h1.name) :is(.menu-open, .menu-close) { --pad: 14px; }
-  h1.name { font-size: 9vw; letter-spacing: -.05em; }
+  .mast, body:has(.name) :is(.menu-open, .menu-close) { --pad: 14px; }
+  .name { font-size: 9vw; letter-spacing: -.05em; }
   .opening { height: calc(100svh - 72px - 7.2vw); }
 }
+
+/* a link in that line keeps its place among the words, with room round it for a thumb */
+.strap.lead a { position: relative; margin: 0; }
+.strap.lead a::after { content: ""; position: absolute; inset: -9px 0; }
 
 /* phones: the project videos are tall and show each app as it is on a phone */
 @media (max-width: 760px) { .plates .frame .img, .hero .frame .img:has(video) { aspect-ratio: 9 / 16; } }

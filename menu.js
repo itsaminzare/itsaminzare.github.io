@@ -7,7 +7,7 @@
   const close = () => {
     if (!menu.open || leaving) return;
     if (still.matches) return menu.close();
-    menu.classList.add("closing"); leaving = setTimeout(() => menu.close(), 420);
+    menu.classList.add("closing"); leaving = setTimeout(() => menu.close(), 640);
   };
   open.addEventListener("click", () => menu.showModal());
   menu.addEventListener("close", () => { clearTimeout(leaving); leaving = 0; menu.classList.remove("closing"); });
