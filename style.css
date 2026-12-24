@@ -3,7 +3,7 @@ html { scroll-behavior: smooth; } [id] { scroll-margin-top: 56px; }
 :root {
   --paper: #fff;
   --ink: #000;
-  --grey: #8a8a8a;
+  --grey: #6b6b6b;
   --rule: 1px solid #000;
   --sans: "Arimo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --pad: clamp(16px, 3vw, 44px);
@@ -178,4 +178,29 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .strap.lead > :nth-child(2):not(:last-child) { display: block; grid-column: 1 / -1; grid-row: 2; }
   .strap.lead > * { font-size: 12px; }
   .opening { height: calc(100svh - 167px); }
+}
+
+
+/* ---- phones, upright or on their side: print you can read, links you can hit with a thumb ---- */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .menu-open, .menu-close { padding: 16px 30px 15px; }
+  .caps, .cap .no, .cap .go, .record .bar, .chron .bar, footer { font-size: 13px; }
+  .strap > * { font-size: 13px; }
+  .strap a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+  .head p, figcaption, .record dt { font-size: 14px; }
+  .record dd, .chron .note { font-size: 15px; }
+  .record dd a, .col p a { display: inline-block; padding: 11px 4px; margin: -11px -4px; }
+  .frame { padding: 6px; }
+  .cap p { margin-top: -4px; }
+  footer { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 760px) {
+  .mast { padding-top: 58px; }
+  .cap { gap: 12px; }
+  .cap p { grid-column: 1 / -1; margin-top: 0; }
+  .record dl > div:nth-child(3):last-child { grid-column: 1 / -1; }
+  .chron li { grid-template-columns: 1fr; gap: 3px; padding: 13px 10px 14px; }
+  .chron .note { grid-column: 1; }
+  .strap.lead > * { font-size: min(13px, 3.75vw); }
+  .opening { height: calc(100svh - 178px); min-height: 300px; }
 }
