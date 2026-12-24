@@ -21,3 +21,11 @@
   const strip = () => document.documentElement.classList.toggle("moved", scrollY > 24); // the strip behind the button
   addEventListener("scroll", strip, { passive: true }); strip();
 })();
+
+// An upright phone has its own tall project videos, and stills to match; turning the phone picks again
+(() => {
+  const phone = matchMedia("(max-width: 760px)"), all = [...document.querySelectorAll("video[data-phone]")].map((v) => [v, v.poster]);
+  const pick = () => all.forEach(([v, wide]) => { v.poster = phone.matches ? v.dataset.phone : wide; });
+  phone.addEventListener("change", () => { pick(); all.forEach(([v]) => { const on = !v.paused; v.load(); if (on) v.play().catch(() => {}); }); });
+  if (phone.matches) pick();
+})();
