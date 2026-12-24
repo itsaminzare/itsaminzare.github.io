@@ -1,13 +1,13 @@
-// The artwork behind a page: oleanders and butterflies on the front page (garden.js), a rainbow for Gower Street (rainbow.js),
-// northern lights for EthnoCode (aurora.js); "data-art" on the box says which. They open by themselves when the page loads.
+// The flowers behind a page, all drawn by garden.js: oleanders on the front page, yellow mimosa for Gower Street, purple lilac
+// for EthnoCode, each with its butterflies; "data-art" on the box says which. They open by themselves when the page loads.
 // After that, how far they are open follows the scroll: wide open at the top, shut at the very end, a little either way for
 // every small scroll in between. Their movement never depends on it, so they are alive at every stage.
 (() => {
   const box = document.getElementById("roses");
   if (!box) return;
-  const art = box.dataset.art || "garden", FAINT = { garden: .17, rainbow: .34, aurora: .34 }[art], WIDE = 17, FULL = 9.5; // seconds of opening: to the last thread, and to the last petal
+  const art = box.dataset.art || "garden", FAINT = .17, WIDE = 17, FULL = 9.5; // seconds of opening: to the last thread, and to the last petal
   const upright = matchMedia("(orientation: portrait)"), menu = document.getElementById("menu"), caption = document.querySelector(".plates .cap, .hero figcaption");
-  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/${art}-${upright.matches ? "tall" : "wide"}.webp?v=17`; box.replaceChildren(i); };
+  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/${art}-${upright.matches ? "tall" : "wide"}.webp?v=18`; box.replaceChildren(i); };
 
   // How far down the page we are, 0 to 1, and how faint the garden is there, so the words over it stay easy to read
   let fadeEnd = 1, bottom = 1, down = 0;
@@ -26,7 +26,7 @@
   let garden = null, tick = 0, last = 0, age = 0, growth = 0, clock = 0, seen = 0, beat = 0, pace = 16;
   const plant = () => {
     cancelAnimationFrame(tick); garden?.end(); garden = null;
-    const canvas = document.createElement("canvas"), mine = garden = ({ garden: window.makeGarden, rainbow: window.makeRainbow, aurora: window.makeAurora }[art]?.(canvas, upright.matches)) || null;
+    const canvas = document.createElement("canvas"), mine = garden = (window.makeGarden?.(canvas, upright.matches, art)) || null;
     if (!mine) return still(); seen = beat = 0; pace = 16;
     canvas.addEventListener("webglcontextlost", () => { if (garden === mine) { cancelAnimationFrame(tick); garden = null; still(); } });
     mine.paint(growth, clock); box.replaceChildren(canvas); last = 0; tick = requestAnimationFrame(frame);
