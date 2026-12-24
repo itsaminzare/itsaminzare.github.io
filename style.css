@@ -85,17 +85,12 @@ html:has(.menu[open]:not(.closing)) .menu-open { color: transparent; transition:
 .strap a { text-decoration: none; }
 .strap a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---- a headline set like a magazine page ---- */
-.head { text-align: center; padding: clamp(36px, 6vw, 84px) var(--pad) clamp(30px, 4.5vw, 64px); }
-.head h1, .head h2 { font: 700 clamp(32px, 4.4vw, 64px)/1 var(--sans); letter-spacing: -.02em; max-width: 17ch; margin: 0 auto; }
-.head p { font: 700 12px var(--sans); margin-top: 22px; }
-
 /* ---- framed images: black and white until you look closer ---- */
 .frame { border: var(--rule); padding: 10px; background: var(--paper); }
 .frame .img { aspect-ratio: 16 / 9; overflow: hidden; background: #eee; }
 .frame img, .frame video { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .frame.tall .img { aspect-ratio: 16 / 10; }
-figcaption { font: 400 12px/1.4 var(--sans); padding: 8px 2px 0; display: flex; gap: 10px; }
+figcaption { font: 400 14px/1.4 var(--sans); padding: 8px 2px 0; display: flex; gap: 10px; }
 figcaption b { white-space: nowrap; }
 
 /* ---- the front page: two plates ---- */
@@ -114,29 +109,30 @@ figcaption b { white-space: nowrap; }
 .cap p { grid-column: 2 / 4; font: 400 15px/1.4 var(--sans); max-width: 46ch; margin-top: -6px; }
 
 /* ---- facts, ruled like an archive record ---- */
-.record { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); }
+.record { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); background: rgba(255,255,255,.8); }
 .record.top { margin-top: 0; }
 .record .bar { background: var(--ink); color: var(--paper); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; padding: 7px 10px; }
 .record dl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .record dl > div { padding: 10px; border-right: var(--rule); }
 .record dl > div:last-child { border-right: 0; }
-.record dt { color: var(--grey); font-size: 12px; }
-.record dd { font-size: 13px; margin-top: 2px; }
+.record dt { color: #444; font-size: 13px; }
+.record dd { font-size: 15px; margin-top: 2px; }
 .record dd a { text-underline-offset: 2px; }
 
 /* ---- a project page: standfirst, narrow column, figures ---- */
-.stand { max-width: 620px; margin: 0 auto; padding: 0 var(--pad); font: 700 17px/1.4 var(--sans); text-align: left; }
-.stand em { font-style: italic; }
-.hero { padding: clamp(30px, 4vw, 56px) var(--pad); }
-.col { max-width: 520px; margin: 0 auto; padding: 0 var(--pad); font: 400 17px/1.5 var(--sans); }
-.col h2 { font: 700 17px/1.4 var(--sans); margin: 2.2em 0 .5em; }
-.col p + p { margin-top: .9em; }
-.col ul { list-style: none; margin-top: .6em; }
-.col li { padding: 7px 0; border-top: var(--rule); }
-.col li:last-child { border-bottom: var(--rule); }
-.col li b { font-weight: 700; }
+.stand { padding: 0 var(--pad); max-width: 30em; font: 700 clamp(22px, 2.5vw, 38px)/1.22 var(--sans); letter-spacing: -.015em; }
+.hero { padding: 0 var(--pad) clamp(30px, 4vw, 56px); }
+/* text in two columns under a rule: what it is about on the left, the words from the first third on */
+.parts { margin: clamp(48px, 7vw, 96px) var(--pad) 0; }
+.parts section { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; border-top: var(--rule); padding: 14px 0 clamp(36px, 4.5vw, 64px); }
+.parts h2 { font: 700 clamp(20px, 1.9vw, 28px)/1.15 var(--sans); letter-spacing: -.015em; }
+.parts div { max-width: 40em; font: 400 17px/1.5 var(--sans); }
+.parts p + p { margin-top: .9em; }
+.parts ul { list-style: none; }
+.parts li { padding: 10px 0; border-top: var(--rule); }
+.parts li:first-child { border-top: 0; padding-top: 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); padding: clamp(36px, 5vw, 64px) var(--pad); }
-.wide { padding: clamp(36px, 5vw, 64px) var(--pad); max-width: 1200px; margin: 0 auto; }
+.wide { padding: clamp(36px, 5vw, 64px) var(--pad); }
 
 /* big numbers in a ruled row */
 .figures { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 64px) var(--pad); border-top: var(--rule); border-bottom: var(--rule); }
@@ -169,21 +165,21 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .figures { grid-template-columns: 1fr; }
   .figures > div { border-right: 0; border-bottom: var(--rule); }
   .figures > div:last-child { border-bottom: 0; }
-  .stand { font-size: 16px; }
-  .col { font-size: 16px; }
+  .parts section { grid-template-columns: 1fr; gap: 10px; }
+  .parts div { font-size: 16px; }
   footer { flex-direction: column; gap: 6px; }
 }
 
 /* ---- about: a chronology ruled like a ledger ---- */
-.chron { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); }
+.chron { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); background: rgba(255,255,255,.8); }
 .chron .bar { background: var(--ink); color: var(--paper); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .04em; padding: 7px 10px; }
 .chron ol { list-style: none; }
 .chron + .chron { margin-top: 28px; }
-.chron li { display: grid; grid-template-columns: 9em 1fr 1.4fr; gap: 16px; padding: 10px; border-top: var(--rule); align-items: baseline; }
+.chron li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 10px; border-top: var(--rule); align-items: baseline; }
 .chron li:first-child { border-top: 0; }
 .chron .yr { font: 700 13px var(--sans); font-variant-numeric: tabular-nums; }
 .chron .what { font: 700 17px/1.25 var(--sans); }
-.chron .note { font: 400 13px/1.4 var(--sans); color: #333; }
+.chron .note { font: 400 15px/1.4 var(--sans); color: #333; }
 .reach { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border-top: var(--rule); padding-top: 12px; }
 .reach a { display: block; font: 700 clamp(40px, 6vw, 96px)/1.05 var(--sans); letter-spacing: -.03em; text-decoration: none; border-bottom: var(--rule); padding: 6px 0 10px; }
 .reach a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 10px; }
@@ -218,9 +214,9 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .caps, .cap .no, .cap .go, .record .bar, .chron .bar, footer { font-size: 13px; }
   .strap > * { font-size: 13px; }
   .strap a { display: inline-block; padding: 14px 0; margin: -14px 0; }
-  .head p, figcaption, .record dt { font-size: 14px; }
+  figcaption, .record dt { font-size: 14px; }
   .record dd, .chron .note { font-size: 15px; }
-  .record dd a, .col p a { display: inline-block; padding: 11px 4px; margin: -11px -4px; }
+  .record dd a, .parts p a { display: inline-block; padding: 11px 4px; margin: -11px -4px; }
   .frame { padding: 6px; }
   .cap p { margin-top: -4px; }
   footer { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -267,3 +263,22 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* phones: the project videos are tall and show each app as it is on a phone */
 @media (max-width: 760px) { .plates .frame .img, .hero .frame .img:has(video) { aspect-ratio: 9 / 16; } }
+
+/* ---- a project page opens like the front page: one screen of flowers. They leave the top left clear, and the words stand there ---- */
+.intro { padding: clamp(28px, 3.4vw, 52px) var(--pad) 40px; }
+.intro h1 { font: 700 clamp(44px, 6.2vw, 112px)/.95 var(--sans); letter-spacing: -.045em; margin-left: -.04em; }
+.intro .note { font: 700 clamp(16px, 1.45vw, 22px)/1.3 var(--sans); margin-top: 14px; }
+.intro .stand { padding: 0; font: 400 clamp(16px, 1.25vw, 20px)/1.45 var(--sans); letter-spacing: 0; margin-top: 22px; max-width: 33em; }
+@media (min-width: 761px) and (min-height: 501px) {
+  :root { --pad: 14px; } /* everything lines up with the ends of the name */
+  .intro { min-height: calc(100svh - 72px - 7.2vw); max-width: 50vw; }
+}
+@media (max-width: 760px) {
+  .intro { padding-top: 22px; }
+  .intro .stand { margin-top: calc(100svh - 215px - 41vw); } /* the flowers' own room, between the title and the text */
+}
+/* a phone on its side: the text comes after the flowers there too, and the line under the name is as tall as on the front page */
+@media (min-width: 761px) and (max-height: 500px) {
+  .strap.lead a { padding: 0; }
+  .intro .stand { margin-top: calc(100svh - 130px); }
+}

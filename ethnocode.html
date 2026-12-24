@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 
@@ -46,12 +46,11 @@
   </div>
 </header>
 
-<section class="head">
+<section class="intro">
   <h1>EthnoCode</h1>
-  <p>AI-assisted coding for field notes and interviews, 2026</p>
+  <p class="note">AI-assisted coding for field notes and interviews, 2026</p>
+  <p class="stand">Fieldwork gives you hundreds of pages, and making sense of them takes weeks. EthnoCode reads your field notes and interviews, suggests codes and themes, and backs every one with a quote from your own text, so nothing invented slips into the analysis.</p>
 </section>
-
-<p class="stand">Fieldwork gives you hundreds of pages, and making sense of them takes weeks. EthnoCode reads your field notes and interviews, suggests codes and themes, and backs every one with a quote from your own text, so nothing invented slips into the analysis.</p>
 
 <figure class="hero">
   <a href="https://ethnocode.vercel.app" target="_blank" rel="noopener"><div class="frame"><div class="img"><video poster="img/ethnocode.jpg" data-phone="img/ethnocode-phone.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="A tour of the EthnoCode website"><source src="img/ethnocode-phone.mp4?v=2" media="(max-width: 760px)"><source src="img/ethnocode-small.mp4" media="(max-height: 500px)"><source src="img/ethnocode.mp4" media="(min-width: 2000px)"><source src="img/ethnocode-laptop.mp4"></video></div></div></a>
@@ -68,15 +67,19 @@
   </dl>
 </section>
 
-<article class="col">
-  <h2>How it works</h2>
-  <ul>
-    <li><b>Notes in.</b> Paste or import field notes and interviews, including Word files.</li>
-    <li><b>Codes out.</b> Claude suggests codes, each with a definition and a direct quote from the note.</li>
-    <li><b>Checked quotes.</b> Every quote is matched to the source and highlighted in place, even with small differences in spacing or punctuation.</li>
-    <li><b>A codebook.</b> Codes from every note are grouped into themes, with definitions, examples and frequencies.</li>
-  </ul>
-</article>
+<div class="parts">
+  <section>
+    <h2>How it works</h2>
+    <div>
+      <ul>
+        <li><b>Notes in.</b> Paste or import field notes and interviews, including Word files.</li>
+        <li><b>Codes out.</b> Claude suggests codes, each with a definition and a direct quote from the note.</li>
+        <li><b>Checked quotes.</b> Every quote is matched to the source and highlighted in place, even with small differences in spacing or punctuation.</li>
+        <li><b>A codebook.</b> Codes from every note are grouped into themes, with definitions, examples and frequencies.</li>
+      </ul>
+    </div>
+  </section>
+</div>
 
 <div class="pair">
   <figure>
@@ -89,13 +92,20 @@
   </figure>
 </div>
 
-<article class="col">
-  <h2>Why every quote is checked</h2>
-  <p>A language model can write a convincing quote that the participant never said. In qualitative research that is worse than useless. So EthnoCode treats the model's suggestions as drafts: a code is only shown as verified when its quote is found in the researcher's own text, and every quote in the codebook still links back to the note it came from.</p>
-
-  <h2>Anywhere</h2>
-  <p>Notes and codebooks are saved to your account, so the work follows you from desktop to phone.</p>
-</article>
+<div class="parts">
+  <section>
+    <h2>Why every quote is checked</h2>
+    <div>
+      <p>A language model can write a convincing quote that the participant never said. In qualitative research that is worse than useless. So EthnoCode treats the model's suggestions as drafts: a code is only shown as verified when its quote is found in the researcher's own text, and every quote in the codebook still links back to the note it came from.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Anywhere</h2>
+    <div>
+      <p>Notes and codebooks are saved to your account, so the work follows you from desktop to phone.</p>
+    </div>
+  </section>
+</div>
 
 <figure class="wide">
   <div class="frame"><div class="img"><img src="img/ethnocode-any-device.jpg" alt="EthnoCode on desktop and phone"></div></div>
@@ -122,7 +132,7 @@
 
 <script src="fit.js?v=16"></script>
 <script src="menu.js?v=32"></script>
-<script src="garden.js?v=10"></script>
-<script src="roses.js?v=47"></script>
+<script src="garden.js?v=11"></script>
+<script src="roses.js?v=48"></script>
 </body>
 </html>
