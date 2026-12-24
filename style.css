@@ -169,13 +169,13 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .opening + .plates { margin-top: 0; }
 @media (max-width: 760px) { .opening { height: calc(100svh - 150px); } }
 
-/* the line under the name on the front page: larger, on solid white, so the flowers never run through it */
-.strap.lead { background: var(--paper); border-top-width: 2px; border-bottom-width: 2px; padding: 11px 0 10px; }
-.strap.lead > * { font-size: clamp(15px, 1.35vw, 21px); line-height: 1.15; letter-spacing: 0; }
-.opening { height: calc(100svh - 272px); }
+/* the line under the name on the front page: the flowers behind it are blurred, so the words stay clear */
+.strap.lead { background: rgba(255,255,255,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 7px 0 6px; }
+.strap.lead > * { font-size: clamp(12px, .92vw, 15px); line-height: 1.15; letter-spacing: 0; }
+.opening { height: calc(100svh - 256px); }
 @media (max-width: 760px) {
-  .strap.lead { row-gap: 5px; }
+  .strap.lead { row-gap: 3px; }
   .strap.lead > :nth-child(2):not(:last-child) { display: block; grid-column: 1 / -1; grid-row: 2; }
-  .strap.lead > * { font-size: min(15px, 4vw); }
-  .opening { height: calc(100svh - 185px); }
+  .strap.lead > * { font-size: 12px; }
+  .opening { height: calc(100svh - 167px); }
 }
