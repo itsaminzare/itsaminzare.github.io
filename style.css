@@ -218,11 +218,11 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .name { font-size: 17vw; letter-spacing: -.05em; }
   .name span { display: block; width: fit-content; }
   .strap.lead { grid-template-columns: auto auto; justify-content: space-between; gap: 0; padding: 0; margin-top: 18px; }
-  .strap.lead > * { font-size: calc((100vw - 2 * var(--pad)) * .0443); white-space: nowrap; padding: 9px 0 8px; }
+  .strap.lead > * { font-size: clamp(11px, 3.1vw, 15px); white-space: nowrap; padding: 7px 0 6px; }
   .strap.lead > :nth-child(2):not(:last-child) { grid-row: 1; border-bottom: var(--rule); }
   .strap.lead > :first-child { grid-row: 2; }
   .strap.lead > :last-child { grid-row: 2; }
-  .opening { height: calc(100svh - 188px - 41vw); }
+  .opening { height: calc(100svh - 177px - 41vw); }
 }
 
 /* Touch screens: the garden is always as tall as the screen with the address bar gone (and a little more),
