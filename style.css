@@ -209,7 +209,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .chron li { grid-template-columns: 1fr; gap: 3px; padding: 13px 10px 14px; }
   .chron .note { grid-column: 1; }
   .strap.lead > * { font-size: min(13px, 3.75vw); }
-  .opening { height: calc(100svh - 178px); min-height: 300px; }
+  .opening { height: calc(100svh - 134px); min-height: 200px; }
 }
 
 /* ---- phones: the name on three lines in one size, and the line under it as two ruled rows ---- */
@@ -222,7 +222,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .strap.lead > :nth-child(2):not(:last-child) { grid-row: 1; border-bottom: var(--rule); }
   .strap.lead > :first-child { grid-row: 2; }
   .strap.lead > :last-child { grid-row: 2; }
-  .opening { height: calc(100svh - 177px - 41vw); }
+  .opening { height: calc(100svh - 100px - 41vw); }
 }
 
 /* Touch screens: the garden is always as tall as the screen with the address bar gone (and a little more),
@@ -235,5 +235,5 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 761px) and (min-height: 501px) {
   .mast:has(h1), body:has(h1.name) :is(.menu-open, .menu-close) { --pad: 14px; }
   h1.name { font-size: 9vw; letter-spacing: -.05em; }
-  .opening { height: calc(100svh - 148px - 7.2vw); }
+  .opening { height: calc(100svh - 72px - 7.2vw); }
 }
