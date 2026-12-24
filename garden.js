@@ -1,6 +1,7 @@
 // Oleanders drawn live. Two things move them, and they are independent: "growth" is how far they have opened, "clock" is
 // the air: the stems sway, the threads drift and the butterflies fly at every stage of opening.
-window.makeGarden = (canvas, TALL) => {
+// "one" draws a single green flower on a long stem, with one gold butterfly, instead of the pink branch.
+window.makeGarden = (canvas, TALL, one = false) => {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
 
@@ -66,7 +67,7 @@ void main(){
   vec3 n = vN/max(length(vN),.05);
   float v = vUV.y, u = vUV.x, edge = max(smoothstep(.93,1.,v), smoothstep(.93,1.,abs(u))*smoothstep(.30,.6,v));
   float lit = lamp(n, normalize(vec3(-.45,.75,.62)));
-  vec3 deep = vec3(.42,.03,.17), pink = vec3(.95,.40,.57), pale = vec3(1.,.72,.80), throat = vec3(1.,.86,.62);
+  vec3 deep = ${one ? "vec3(.02,.24,.17), pink = vec3(.20,.66,.47), pale = vec3(.62,.90,.76), throat = vec3(1.,.90,.55)" : "vec3(.42,.03,.17), pink = vec3(.95,.40,.57), pale = vec3(1.,.72,.80), throat = vec3(1.,.86,.62)"};
   vec3 col = mix(pink, pale, smoothstep(.45,1.,v)*(.45+.3*vSeed));
   col = mix(deep*1.5, col, mix(.62, 1., smoothstep(.22,.55,v)));                      // deeper towards the throat
   float veins = pow(.5+.5*cos(u*15.), 7.) * smoothstep(.16,.3,v)*(1.-smoothstep(.55,.92,v));
@@ -74,9 +75,9 @@ void main(){
   col = mix(throat, col, smoothstep(.12,.27,v));
   float under = mix(.52, 1., smoothstep(-1.,-.45,u));                                   // the shadow of the petal lying over it
   col *= mix(1., under, vOpen*smoothstep(.2,.5,v)) * (.70 + .40*lit);
-  col = mix(col, col*vec3(.80,.52,.62), (1.-vOpen)*.55);                                // buds are darker
-  col += vec3(1.,.72,.78)*edge*(.10+.26*lit)*smoothstep(.15,.7,vOpen);
-  if (vCrown > .5) col = mix(vec3(.86,.30,.44), vec3(1.,.86,.84), smoothstep(.15,.8,v)) * (.62+.45*lit);
+  col = mix(col, col*${one ? "vec3(.55,.78,.66)" : "vec3(.80,.52,.62)"}, (1.-vOpen)*.55);                                // buds are darker
+  col += ${one ? "vec3(.72,1.,.86)" : "vec3(1.,.72,.78)"}*edge*(.10+.26*lit)*smoothstep(.15,.7,vOpen);
+  if (vCrown > .5) col = mix(${one ? "vec3(.86,.62,.16), vec3(1.,.94,.70)" : "vec3(.86,.30,.44), vec3(1.,.86,.84)"}, smoothstep(.15,.8,v)) * (.62+.45*lit);
   c = vec4(col, 1.);
 }`;
   // Stems, leaves and sepals: positions are built in JS; "g" says when each point has grown
@@ -129,7 +130,7 @@ void main(){
 precision highp float; in vec3 vN; in float vSide, vKind; out vec4 c;
 float lamp(vec3 n, vec3 l){ return mix(max(0., dot(-n,l)), max(0., dot(n,l)), smoothstep(-.35,.35,n.z)); }
 void main(){ vec3 n = vN/max(length(vN),.05); float lit = lamp(n, normalize(vec3(-.5,.6,.65)));
-  vec3 stem = mix(vec3(.16,.05,.07), vec3(.62,.30,.30), lit), leaf = mix(vec3(.02,.08,.06), vec3(.16,.42,.30), lit);
+  vec3 stem = ${one ? "mix(vec3(.02,.14,.10), vec3(.22,.52,.38), lit)" : "mix(vec3(.16,.05,.07), vec3(.62,.30,.30), lit)"}, leaf = mix(vec3(.02,.08,.06), vec3(.16,.42,.30), lit);
   leaf += vec3(.34,.52,.36)*(smoothstep(.16,.0,abs(vSide))*.55 + smoothstep(.88,1.,abs(vSide))*.22);
   c = vec4(mix(stem, leaf, vKind), 1.); }`;
   // Butterflies: the same soft mesh, dots and light as the petals, with wings that hinge on the body and bend
@@ -203,7 +204,7 @@ void main(){ float t = time - pose.w - 3.0 - g.z, tip = t*.36, s = g.x;
   gl_Position = project(facing()*q*head.w + head.xyz); }`;
   const THREAD_F = `#version 300 es
 precision highp float; in float vA, vCool; out vec4 c;
-void main(){ c = vec4(mix(vec3(.86,.20,.42), vec3(.42,.10,.26), step(.62, vCool)), vA); }`;
+void main(){ c = vec4(mix(${one ? "vec3(.10,.55,.38), vec3(.03,.28,.20)" : "vec3(.86,.20,.42), vec3(.42,.10,.26)"}, step(.62, vCool)), vA); }`;
   const QUAD = `#version 300 es
 layout(location=0) in vec2 a; out vec2 q; void main(){ q = a*.5+.5; gl_Position = vec4(a,0.,1.); }`;
   const PRINT = `#version 300 es
@@ -228,7 +229,10 @@ void main(){
   catch (e) { console.warn(e); return null; }
 
   // ---- the arrangement: one full rose, one turned away, one still half in bud ----
-  const HEADS = TALL ? [
+  const HEADS = one ? [TALL
+    ? { at: [0.46, 0.52, 0.30], size: 0.33, pose: [0.85, -0.30, 0.2, 2.6], petals: 46, from: [0.10, -1.95, 0] }
+    : { at: [1.92, 0.42, 0.30], size: 0.60, pose: [0.88, -0.30, 0.2, 2.8], petals: 52, from: [0.75, -1.95, 0] },
+  ] : TALL ? [
     { at: [0.26, 0.72, 0.25], size: 0.48, pose: [0.85, -0.45, 0.2, 2.6], petals: 46, from: [-0.95, -1.75, 0] },
     { at: [-0.22, 0.02, 0.40], size: 0.40, pose: [0.80, 0.10, 1.7, 3.3], petals: 40, from: [-1.05, -1.60, 0] },
     { at: [0.42, -0.42, 0.10], size: 0.30, pose: [0.55, -0.65, 2.9, 4.2], petals: 30, from: [-0.85, -1.80, 0] },
@@ -272,7 +276,7 @@ void main(){
   HEADS.forEach((f) => {
     const axis = mat(f.pose), neck = add(f.at, axis, -0.62 * f.size), begin = f.pose[3] - 2.2;
     const dx = f.at[0] - f.from[0], dy = f.at[1] - f.from[1], c1 = [f.from[0] + dx * 0.38, f.from[1] + dy * 0.12, 0], c2 = add(add(neck, axis, -0.45 * f.size), [-dx * 0.10, -dy * 0.12, 0]);
-    const TH = TALL ? 0.85 : 1.45;
+    const TH = one ? (TALL ? 0.42 : 0.72) : TALL ? 0.85 : 1.45;
     patch(8, 40, (a, v) => {
       const p = bez(f.from, c1, c2, neck, v), q = bez(f.from, c1, c2, neck, v + 0.01), T = norm(sub(q, p)), X = norm(cross(T, [0, 0, 1])), Y = cross(X, T), an = a * Math.PI * 2;
       const n = add(mul(X, Math.cos(an)), Y, Math.sin(an)), r = 0.026 * TH * (1.15 - 0.35 * v) + 0.05 * f.size * Math.pow(v, 26);
@@ -284,7 +288,7 @@ void main(){
   HEADS.forEach((f, h) => { // leaves along each stem
     const axis = mat(f.pose), neck = add(f.at, axis, -0.62 * f.size), dx = f.at[0] - f.from[0], dy = f.at[1] - f.from[1];
     const c1 = [f.from[0] + dx * 0.38, f.from[1] + dy * 0.12, 0], c2 = add(add(neck, axis, -0.45 * f.size), [-dx * 0.10, -dy * 0.12, 0]);
-    const spots = f.size > (TALL ? 0.35 : 0.6) ? [0.38, 0.62, 0.86] : f.size > 0.35 ? [0.54, 0.84] : [0.74];
+    const spots = one ? [0.44, 0.74] : f.size > (TALL ? 0.35 : 0.6) ? [0.38, 0.62, 0.86] : f.size > 0.35 ? [0.54, 0.84] : [0.74];
     spots.forEach((v, k) => { // oleander leaves come in threes
       const p = bez(f.from, c1, c2, neck, v), T = norm(sub(bez(f.from, c1, c2, neck, v + 0.01), p)), N = [-T[1], T[0], 0], len = (TALL ? 0.44 : 0.80) * (0.72 + 0.42 * f.size) * (1 - 0.07 * k), t0 = f.pose[3] - 2.2 + v * 1.6;
       [[0.85, 0.12], [-0.85, 0.20], [k % 2 ? 0.30 : -0.30, 0.75]].forEach(([n, z], j) => {
@@ -297,7 +301,7 @@ void main(){
   // each head is a loose cluster: open flowers over a dome, furled buds between and above them, all on short stalks
   const PLAIN = gi.length, FLOWERS = []; let sf = 23; const rn = (a = 0, b = 1) => { sf = (sf * 16807) % 2147483647; return a + (b - a) * (sf / 2147483647); };
   HEADS.forEach((f) => {
-    const S = f.size, n = S > (TALL ? 0.35 : 0.6) ? 6 : S > (TALL ? 0.26 : 0.4) ? 5 : 3, buds = n > 5 ? 5 : 3;
+    const S = f.size, n = one ? 1 : S > (TALL ? 0.35 : 0.6) ? 6 : S > (TALL ? 0.26 : 0.4) ? 5 : 3, buds = one ? 2 : n > 5 ? 5 : 3;
     const stalk = (tip, start, thick) => patch(6, 9, (a, v) => {
       const m = add(add(f.neck, f.axis, 0.52 * S), sub(tip, f.neck), 0.10), at = (x) => bez(f.neck, m, add(tip, f.axis, -0.12 * S), tip, x), p = at(v), T = norm(sub(at(v + 0.02), p)), X = norm(cross(T, [0, 0.1, 1])), Y = cross(X, T), an = a * Math.PI * 2, q = add(mul(X, Math.cos(an)), Y, Math.sin(an));
       return [...add(p, q, thick * (1 + 0.9 * Math.pow(v, 9))), ...q, ...p, -9, 0.5, 1];
@@ -311,8 +315,8 @@ void main(){
       F.count = gi.length - first;
     };
     for (let k = 0; k < n; k++) {
-      const mid = k === n - 1, an = (k / (n - 1)) * 6.2832 + f.pose[2] + rn(-0.12, 0.12), rr = mid ? 0.06 * S : S * rn(0.74, 0.84), off = [Math.cos(an) * rr, Math.sin(an) * rr * 0.92, mid ? 0.62 * S : (k % 2 ? 0.16 : -0.14) * S]; // one in the middle, the rest around it, near and far by turns
-      put(off, norm([off[0] * 0.95 + f.axis[0] * 0.18 * S, off[1] * 0.95 + f.axis[1] * 0.22 * S, 0.80 * S]), S * (mid ? 0.50 : rn(0.42, 0.47)), f.pose[3] + 0.1 + (k / n) * 1.8, 1);
+      const mid = k === n - 1, an = (k / Math.max(1, n - 1)) * 6.2832 + f.pose[2] + rn(-0.12, 0.12), rr = mid ? 0.06 * S : S * rn(0.74, 0.84), off = [Math.cos(an) * rr, Math.sin(an) * rr * 0.92, mid ? 0.62 * S : (k % 2 ? 0.16 : -0.14) * S]; // one in the middle, the rest around it, near and far by turns
+      put(off, norm([off[0] * 0.95 + f.axis[0] * 0.18 * S, off[1] * 0.95 + f.axis[1] * 0.22 * S, 0.80 * S]), S * (one ? 0.92 : mid ? 0.50 : rn(0.42, 0.47)), f.pose[3] + 0.1 + (k / n) * 1.8, 1);
     }
     for (let k = 0; k < buds; k++) {
       const an = Math.atan2(f.axis[1], f.axis[0]) + (k - (buds - 1) / 2) * 0.62 + rn(-0.12, 0.12), rr = S * rn(1.10, 1.30), d = norm([Math.cos(an), Math.sin(an), 0.25]);
@@ -353,8 +357,9 @@ void main(){
   // last flowers to open first, and what is left keeps closer and closer in.
   const near = (f) => HEADS.reduce((a, h) => (Math.hypot(h.at[0] - f.c[0], (h.at[1] - f.c[1]) * .6) < Math.hypot(a.at[0] - f.c[0], (a.at[1] - f.c[1]) * .6) ? h : a));
   if (!TALL) flies[11].born = [3.45, 0.35, 0.5, 8.4];
-  const shown = (TALL ? [2, 3, 6] : [0, 1, 2, 7, 11, 14]).map((i) => { const f = flies[i], hidden = i % 2 === 1 && i !== 11; return { ...f, head: near(f), at: f.born[3], fly: hidden ? 1 : 0, stay: hidden ? 0 : 1 }; });
-  shown.slice().sort((a, b) => a.head.pose[3] - b.head.pose[3]).forEach((f, i, all) => { f.leaves = 4 + 4.4 * i / (all.length - 1); });
+  if (one) flies[2].hue = [[.90,.62,.14],[1,.88,.55]];
+  const shown = (one ? [2] : TALL ? [2, 3, 6] : [0, 1, 2, 7, 11, 14]).map((i) => { const f = flies[i], hidden = i % 2 === 1 && i !== 11; return { ...f, head: near(f), at: f.born[3], fly: hidden ? 1 : 0, stay: hidden ? 0 : 1 }; });
+  shown.slice().sort((a, b) => a.head.pose[3] - b.head.pose[3]).forEach((f, i, all) => { f.leaves = 4 + 4.4 * i / Math.max(1, all.length - 1); });
   const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
   const settle = (growth, dt) => shown.forEach((f) => {

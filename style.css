@@ -24,7 +24,21 @@ img { display: block; max-width: 100%; }
 /* two thin lines beside the word; they cross on the open menu */
 .menu-open::after, .menu-close::after { content: ""; width: 26px; height: 10px; border: solid var(--ink); border-width: 2px 0; transition: height .2s; }
 .menu-open:hover::after { height: 6px; }
-.menu-close::after { height: 26px; border: 0; background: linear-gradient(var(--ink) 0 0) center/100% 2px no-repeat, linear-gradient(var(--ink) 0 0) center/2px 100% no-repeat; transform: rotate(45deg); }
+/* Menu turns into Close: the words cross over while the two lines swing into a cross, and all of it runs back on closing */
+.menu-close::before, .menu-close::after { content: ""; position: absolute; right: 0; top: 23px; width: 26px; height: 2px; border: 0; background: var(--ink); }
+.menu-close { padding-right: 36px; }
+.menu-close::before { transform: rotate(45deg); animation: line-a .35s cubic-bezier(.2,.8,.2,1); }
+.menu-close::after { transform: rotate(-45deg); animation: line-b .35s cubic-bezier(.2,.8,.2,1); }
+.menu-close span { animation: label-in .2s ease .1s both; }
+@keyframes line-a { from { transform: translateY(-6px); } }
+@keyframes line-b { from { transform: translateY(6px); } }
+@keyframes label-in { from { opacity: 0; } }
+.menu.closing .menu-close::before { animation: line-a-back .35s cubic-bezier(.2,.8,.2,1) both; }
+.menu.closing .menu-close::after { animation: line-b-back .35s cubic-bezier(.2,.8,.2,1) both; }
+.menu.closing .menu-close span { animation: label-out .12s ease both; }
+@keyframes line-a-back { to { transform: translateY(-6px); } }
+@keyframes line-b-back { to { transform: translateY(6px); } }
+@keyframes label-out { to { opacity: 0; } }
 /* a pale strip behind the button once the page has moved; no blur, which would be redrawn on every scrolled frame */
 .menu-open::before {
   content: ""; position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: 48px; pointer-events: none; opacity: 0; transition: opacity .25s;
@@ -50,8 +64,10 @@ img { display: block; max-width: 100%; }
 .menu.closing::backdrop { animation: menu-out .35s ease both; }
 @keyframes menu-out { to { opacity: 0; } }
 @keyframes word-out { to { opacity: 0; transform: translateY(.35em); } }
-html:has(.menu[open]) .menu-open { color: transparent; } html:has(.menu[open]) .menu-open::after { opacity: 0; } /* never both labels at once */
-@media (prefers-reduced-motion: reduce) { .menu nav a, .menu::backdrop { animation: none; } }
+.menu-open { transition: color .2s ease .1s; }
+html:has(.menu[open]) .menu-open::after { opacity: 0; }
+html:has(.menu[open]:not(.closing)) .menu-open { color: transparent; transition: color .12s ease; }
+@media (prefers-reduced-motion: reduce) { .menu nav a, .menu::backdrop, .menu-close::before, .menu-close::after, .menu-close span { animation: none; } }
 
 /* ---- masthead: the name, as wide as the page ---- */
 .mast { padding: 54px var(--pad) 0; }
