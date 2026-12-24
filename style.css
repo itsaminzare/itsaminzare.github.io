@@ -244,3 +244,6 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   h1.name { font-size: 9vw; letter-spacing: -.05em; }
   .opening { height: calc(100svh - 72px - 7.2vw); }
 }
+
+/* phones: the project videos are tall and show each app as it is on a phone */
+@media (max-width: 760px) { .plates .frame .img, .hero .frame .img:has(video) { aspect-ratio: 9 / 16; } }
