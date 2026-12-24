@@ -3,11 +3,11 @@
   const menu = document.getElementById("menu"), open = document.querySelector(".menu-open");
   if (!menu || !open) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)"); let leaving = 0;
-  // Closing plays the opening backwards, and the page starts moving again as the blur lifts
+  // Closing plays the opening backwards at the same pace; videos and flowers wait until it is done, so nothing competes with it
   const close = () => {
     if (!menu.open || leaving) return;
     if (still.matches) return menu.close();
-    menu.classList.add("closing"); wake(); leaving = setTimeout(() => menu.close(), 600);
+    menu.classList.add("closing"); leaving = setTimeout(() => menu.close(), 420);
   };
   let resting = []; // nothing moves behind the blur while the menu is open, which keeps it light
   const wake = () => { resting.forEach((v) => v.play().catch(() => {})); resting = []; };

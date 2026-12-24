@@ -44,10 +44,10 @@ img { display: block; max-width: 100%; }
 .menu:has(nav a:hover, nav a:focus-visible, nav a:active)::backdrop { background: rgba(70,70,70,.5); } /* the page dims so a white word can be read */
 @keyframes menu-in { from { opacity: 0; } }
 @keyframes word-in { from { opacity: 0; transform: translateY(.35em); } }
-/* closing: the same, backwards. The last word leaves first, then the blur lifts */
+/* closing: the words go back down, last one first, on the opening's own curve, so they move the moment you press; the blur lifts with them */
 .menu.closing nav { pointer-events: none; }
-.menu.closing nav a { animation: word-out .45s cubic-bezier(.8,0,.8,.2) both; animation-delay: calc((3 - var(--i)) * .05s); }
-.menu.closing::backdrop { animation: menu-out .35s cubic-bezier(.75,0,.75,.9) .25s both; }
+.menu.closing nav a { animation: word-out .32s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc((3 - var(--i)) * .03s); will-change: transform, opacity; }
+.menu.closing::backdrop { animation: menu-out .35s ease both; }
 @keyframes menu-out { to { opacity: 0; } }
 @keyframes word-out { to { opacity: 0; transform: translateY(.35em); } }
 html:has(.menu[open]) .menu-open { color: transparent; } html:has(.menu[open]) .menu-open::after { opacity: 0; } /* never both labels at once */
