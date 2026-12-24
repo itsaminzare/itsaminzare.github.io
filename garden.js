@@ -74,7 +74,7 @@ void main(){
   float under = mix(.52, 1., smoothstep(-1.,-.45,u));                                   // the shadow of the petal lying over it
   col *= mix(1., under, vOpen*smoothstep(.2,.5,v)) * (.70 + .40*lit);
   col = mix(col, col*vec3(.80,.52,.62), (1.-vOpen)*.55);                                // buds are darker
-  col += vec3(1.,.72,.78)*edge*(.10+.26*lit);
+  col += vec3(1.,.72,.78)*edge*(.10+.26*lit)*smoothstep(.15,.7,vOpen);
   if (vCrown > .5) col = mix(vec3(.86,.30,.44), vec3(1.,.86,.84), smoothstep(.15,.8,v)) * (.62+.45*lit);
   c = vec4(col, 1.);
 }`;
@@ -96,9 +96,9 @@ vec3 leaf(vec2 q, float k){
   for (int i=0; i<14; i++) { float t = (float(i)+.5)*ds;
     ph = .30 - shape.w*2.1*t*mix(.6,1.,t) + air*t + roll*(.5 + 4.6*t);
     p += (dir*cos(ph) + U*sin(ph) + S*side*t)*ds; }
-  p *= shape.x*mix(.22, 1., k);
+  p *= shape.x*mix(.22*smoothstep(0., .06, k), 1., k);
   vec3 N = -dir*sin(ph) + U*cos(ph);
-  float w = shape.y * pow(max(0., sin(3.14159*pow(v,.80))), .56) * mix(1.,.82,smoothstep(.55,1.,v)) * smoothstep(-.1, 1., k) * mix(.35,1.,smoothstep(.0,.16,v));
+  float w = shape.y * smoothstep(0., .06, k) * pow(max(0., sin(3.14159*pow(v,.80))), .56) * mix(1.,.82,smoothstep(.55,1.,v)) * smoothstep(-.1, 1., k) * mix(.35,1.,smoothstep(.0,.16,v));
   float cup = (.20 + .75*roll)*u*u - .056*(1.-smoothstep(0.,.22,abs(u)));      // a soft gutter down the middle
   float wave = sin(v*9. + seedL + sign(u)*.9)*.10*u*u;
   return root + p + S*u*w*(1.-.35*roll) + N*w*(cup + wave);
@@ -207,7 +207,7 @@ layout(location=0) in vec2 a; out vec2 q; void main(){ q = a*.5+.5; gl_Position 
 precision highp float; in vec2 q; uniform sampler2D tex; uniform vec2 cells; out vec4 c;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 void main(){
-  vec2 g = q*cells, id = floor(g), f = fract(g)-.5; vec3 s = texture(tex,(id+.5)/cells).rgb;
+  vec2 g = q*cells, id = floor(g), f = fract(g)-.5; vec2 e = .5/cells; vec3 s = (texture(tex,(id+.5)/cells+vec2(e.x,e.y)).rgb + texture(tex,(id+.5)/cells+vec2(-e.x,e.y)).rgb + texture(tex,(id+.5)/cells+vec2(e.x,-e.y)).rgb + texture(tex,(id+.5)/cells-e).rgb)*.25;
   float ink = 1.-min(min(s.r,s.g),s.b), r = mix(.0,.66,smoothstep(.0,.55,ink)); // darker cells print bigger dots
   float dotv = ink < .015 ? 0. : 1.-smoothstep(r-.16, r+.10, length(f));
   vec3 col = mix(vec3(1.), s, dotv*.62 + .38*smoothstep(.0,.25,ink));
@@ -369,8 +369,11 @@ void main(){
     gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.t, 0);
     if (o.d) { gl.bindRenderbuffer(gl.RENDERBUFFER, o.d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, o.d); }
   };
-  const scene = target(true), cells = TALL ? [192, 384] : [512, 288], aspect = TALL ? .5 : 16 / 9;
+  // Drawn with smoothed edges first, so thin stalks and leaf rims glide across the dots instead of hopping between them
+  const soft = { f: gl.createFramebuffer() }, scene = target(), cells = TALL ? [192, 384] : [512, 288], aspect = TALL ? .5 : 16 / 9;
   canvas.width = TALL ? 576 : 1536; canvas.height = TALL ? 1152 : 864; shape(scene, cells[0] * 2, cells[1] * 2);
+  soft.w = scene.w; soft.h = scene.h; gl.bindFramebuffer(gl.FRAMEBUFFER, soft.f);
+  for (const [at, kind] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 2, kind, soft.w, soft.h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); }
   const into = (o) => { gl.bindFramebuffer(gl.FRAMEBUFFER, o ? o.f : null); gl.viewport(0, 0, o ? o.w : canvas.width, o ? o.h : canvas.height); };
   const common = (pr, time, clock, f) => {
     gl.uniform1f(pr.u("time"), time); gl.uniform1f(pr.u("clock"), clock); gl.uniform1f(pr.u("aspect"), aspect);
@@ -381,10 +384,10 @@ void main(){
   const paint = (time, clock, dt = 0) => {
     settle(time, dt);
     if (time < .03) { into(null); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; } // shut
-    into(scene); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    into(soft); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     gl.useProgram(P.green.p); common(P.green, time, clock); gl.bindVertexArray(greenMesh.vao); gl.uniform4f(P.green.u("pull"), 0, 0, 0, 1); gl.drawElements(gl.TRIANGLES, PLAIN, gl.UNSIGNED_SHORT, 0);
     const step5 = (a, b) => { const x = Math.min(1, Math.max(0, (time - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };
-    const out = (f) => 0.15 + 0.17 * step5(f.clump, f.clump + 1.6) + 0.68 * step5(f.pose[3] - 0.9, f.pose[3] + 2.5); // bunched buds; each stalk stretches as its flower opens
+    const out = (f) => 0.15 * step5(f.clump, f.clump + 0.5) + 0.17 * step5(f.clump, f.clump + 1.6) + 0.68 * step5(f.pose[3] - 0.9, f.pose[3] + 2.5); // bunched buds; each stalk stretches as its flower opens
     for (const f of FLOWERS) if (time > f.clump) { gl.uniform4f(P.green.u("pull"), ...f.neck, out(f)); gl.drawElements(gl.TRIANGLES, f.count, gl.UNSIGNED_SHORT, f.first * 2); }
     gl.useProgram(P.leaf.p); gl.bindVertexArray(petalMesh.vao); common(P.leaf, time, clock);
     for (const l of LEAVES) { if (time < l.start) continue; for (const u of ["root", "dir", "up"]) gl.uniform3f(P.leaf.u(u), ...l[u]); gl.uniform4f(P.leaf.u("shape"), l.len, l.wid, l.start, l.droop); gl.uniform1f(P.leaf.u("seedL"), l.seed); gl.drawElements(gl.TRIANGLES, petalMesh.n, gl.UNSIGNED_SHORT, 0); }
@@ -398,6 +401,7 @@ void main(){
     gl.depthMask(true); gl.disable(gl.BLEND);
     for (const f of shown) if (!f.now.gone) { gl.clear(gl.DEPTH_BUFFER_BIT); trail(f); solid(f); } // in front of everything, one at a time
     gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, soft.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.f); gl.blitFramebuffer(0, 0, soft.w, soft.h, 0, 0, soft.w, soft.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     into(null); gl.useProgram(P.print.p); bind(0, scene); gl.uniform1i(P.print.u("tex"), 0); gl.uniform2f(P.print.u("cells"), ...cells); full();
   };
   return { paint, end: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };

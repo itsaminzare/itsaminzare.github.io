@@ -34,7 +34,7 @@
     tick = requestAnimationFrame(frame);
     // A device that cannot keep up gets the still picture instead of a slow page
     if (beat) pace += (Math.min(100, now - beat) - pace) * .05; beat = now;
-    if (++seen > 40 && pace > 50) { cancelAnimationFrame(tick); const g = garden; garden = null; still(); return g.end(); }
+    if (++seen > 40 && pace > 40) { cancelAnimationFrame(tick); const g = garden; garden = null; still(); return g.end(); }
     if (menu?.open) { last = now; return; }
     if (now - last < 31) return; // 30 a second is plenty, and leaves the scrolling itself room
     const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; age = Math.min(WIDE, age + dt); clock += dt;
