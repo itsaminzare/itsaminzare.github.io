@@ -25,10 +25,10 @@ img { display: block; max-width: 100%; }
 .menu-open::after, .menu-close::after { content: ""; width: 26px; height: 10px; border: solid var(--ink); border-width: 2px 0; transition: height .2s; }
 .menu-open:hover::after { height: 6px; }
 .menu-close::after { height: 26px; border: 0; background: linear-gradient(var(--ink) 0 0) center/100% 2px no-repeat, linear-gradient(var(--ink) 0 0) center/2px 100% no-repeat; transform: rotate(45deg); }
-/* a soft strip behind the button once the page has moved, so it reads over anything */
+/* a pale strip behind the button once the page has moved; no blur, which would be redrawn on every scrolled frame */
 .menu-open::before {
   content: ""; position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: 48px; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: var(--rule);
+  background: rgba(255,255,255,.95); border-bottom: var(--rule);
 }
 .moved .menu-open::before { opacity: 1; }
 .menu-open:focus-visible, .menu-close:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
@@ -172,7 +172,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 #about { display: block; margin-top: clamp(56px, 8vw, 120px); border-top: var(--rule); padding-top: clamp(28px, 4vw, 56px); }
 
 /* ---- oleanders and butterflies behind the whole page, growing from the bottom left to the top right (roses.js) ---- */
-#roses { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#roses { position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: opacity; }
 #roses > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; }
 .opening { height: calc(100vh - 250px); height: calc(100svh - 250px); min-height: 320px; }
 .opening + .plates { margin-top: 0; }

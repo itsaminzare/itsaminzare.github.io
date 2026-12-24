@@ -33,8 +33,26 @@
   addEventListener("load", measure); document.fonts.ready.then(measure); measure();
 })();
 
-// The project videos are 4K: only play one while a good part of it is on screen
+// Smooth scrolling comes first: a project video starts only once the page has come to rest, one plays at a time,
+// and the garden, faint by then, holds still while it does
 (() => {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.intersectionRatio >= .2) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: [0, .2, .3] });
-  document.querySelectorAll(".plate video").forEach((v) => { v.autoplay = false; io.observe(v); });
+  const plates = [...document.querySelectorAll(".plate video")], box = document.getElementById("roses"), menu = document.getElementById("menu");
+  if (!plates.length) return;
+  const seen = new Map(), faint = () => !box || box.style.opacity < .6; let rest = 0; // near the top the garden always comes first
+  const settle = () => {
+    if (menu?.open) return;
+    const best = plates.reduce((a, v) => ((seen.get(v) || 0) > (seen.get(a) || 0) ? v : a)), on = faint() && (seen.get(best) || 0) >= .2 ? best : null;
+    plates.forEach((v) => { if (v !== on) v.pause(); });
+    const garden = box?.lastElementChild; // the opening while it lasts, then the loop
+    if (on) { box?.querySelectorAll("video").forEach((v) => v.pause()); on.play().catch(() => {}); }
+    else if (garden?.paused && !garden.ended) garden.play().catch(() => {});
+  };
+  const wait = () => { clearTimeout(rest); rest = setTimeout(settle, 160); };
+  const io = new IntersectionObserver((es) => { es.forEach((e) => { seen.set(e.target, e.intersectionRatio); if (!e.isIntersecting) e.target.pause(); }); wait(); }, { threshold: [0, .2, .4, .6, .8, 1] });
+  plates.forEach((v) => { v.autoplay = false; v.pause(); io.observe(v); });
+  addEventListener("scroll", () => {
+    wait();
+    if (box && faint()) box.querySelectorAll("video").forEach((v) => { if (!v.paused) v.pause(); }); // already faint: rest while the page moves
+  }, { passive: true });
+  menu?.addEventListener("close", wait);
 })();
