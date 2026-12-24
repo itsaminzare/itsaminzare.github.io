@@ -6,8 +6,8 @@
   const box = document.getElementById("roses");
   if (!box) return;
   const art = box.dataset.art || "garden", FAINT = .17, WIDE = 17, FULL = 9.5; // seconds of opening: to the last thread, and to the last petal
-  const upright = matchMedia("(orientation: portrait)"), menu = document.getElementById("menu"), caption = document.querySelector(".plates .cap, .hero figcaption");
-  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/${art}-${upright.matches ? "tall" : "wide"}.webp?v=18`; box.replaceChildren(i); };
+  const upright = matchMedia("(orientation: portrait)"), menu = document.getElementById("menu"), caption = document.querySelector(innerWidth > 760 ? ".plates .cap, .hero figcaption" : ".plates .cap, .stand");
+  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/${art}-${upright.matches ? "tall" : "wide"}.webp?v=19`; box.replaceChildren(i); };
 
   // How far down the page we are, 0 to 1, and how faint the garden is there, so the words over it stay easy to read
   let fadeEnd = 1, bottom = 1, down = 0;

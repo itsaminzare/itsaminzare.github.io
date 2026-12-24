@@ -262,32 +262,25 @@ void main(){
   catch (e) { console.warn(e); return null; }
 
   // ---- the arrangement: one full rose, one turned away, one still half in bud ----
-  // Lilac and mimosa keep to the sides, round the words in the middle of their pages
+  // Few branches, with white between them. Lilac and mimosa leave the top left empty: the words of their pages stand there
   const HEADS = TINY ? (TALL ? [
-    { at: [0.40, 0.92, 0.25], size: 0.42, pose: [0.35, -0.42, 0.2, 3.4], from: [-0.95, -1.75, 0] },
-    { at: [0.54, 0.14, 0.20], size: 0.30, pose: [0.30, -0.60, 1.7, 3.9], from: [-0.95, -1.80, 0] },
-    { at: [-0.54, 0.24, 0.30], size: 0.32, pose: [0.30, 0.10, 2.9, 2.9], from: [-1.05, -1.60, 0] },
-    { at: [0.40, -0.66, 0.30], size: 0.36, pose: [0.35, -0.70, 4.2, 3.2], from: [-0.85, -1.85, 0] },
-    { at: [-0.42, -0.76, 0.35], size: 0.34, pose: [0.35, -0.05, 5.2, 2.6], from: [-1.05, -1.75, 0] },
+    { at: [0.38, -0.16, 0.25], size: 0.40, pose: [0.35, -0.38, 0.2, 3.4], from: [-0.95, -1.75, 0] },
+    { at: [-0.36, -0.62, 0.30], size: 0.32, pose: [0.35, 0.05, 2.9, 2.7], from: [-1.05, -1.65, 0] },
+    { at: [0.42, -0.92, 0.30], size: 0.30, pose: [0.35, -0.75, 4.2, 3.1], from: [-0.85, -1.85, 0] },
   ] : [
-    { at: [1.98, 0.70, 0.25], size: 0.80, pose: [0.35, -0.48, 0.2, 3.6], from: [-2.7, -1.80, 0] },
-    { at: [1.42, -0.22, 0.35], size: 0.60, pose: [0.35, -0.62, 1.7, 3.3], from: [-2.8, -1.90, 0] },
-    { at: [2.34, -0.52, 0.20], size: 0.56, pose: [0.30, -0.85, 2.9, 4.2], from: [-2.4, -2.05, 0] },
-    { at: [-1.62, 0.36, 0.30], size: 0.70, pose: [0.35, -0.22, 4.2, 2.6], from: [-3.0, -1.55, 0] },
-    { at: [-2.36, 0.10, 0.15], size: 0.52, pose: [0.30, 0.12, 5.2, 2.9], from: [-3.2, -1.45, 0] },
-    { at: [-1.02, -0.70, 0.30], size: 0.50, pose: [0.35, -0.55, 0.9, 3.0], from: [-3.0, -1.75, 0] },
-    { at: [0.36, -0.98, 0.30], size: 0.54, pose: [0.35, -0.70, 2.2, 3.7], from: [-2.7, -1.95, 0] },
+    { at: [1.90, 0.52, 0.25], size: 0.82, pose: [0.35, -0.42, 0.2, 3.6], from: [-2.7, -1.80, 0] },
+    { at: [1.02, -0.52, 0.35], size: 0.58, pose: [0.35, -0.55, 1.7, 3.2], from: [-2.8, -1.85, 0] },
+    { at: [2.16, -0.86, 0.20], size: 0.48, pose: [0.30, -0.85, 2.9, 4.2], from: [-2.4, -2.05, 0] },
+    { at: [-0.72, -0.98, 0.30], size: 0.46, pose: [0.35, -0.42, 5.2, 2.7], from: [-3.0, -1.70, 0] },
   ]) : TALL ? [
-    { at: [0.26, 0.72, 0.25], size: 0.48, pose: [0.85, -0.45, 0.2, 2.6], from: [-0.95, -1.75, 0] },
-    { at: [-0.22, 0.02, 0.40], size: 0.40, pose: [0.80, 0.10, 1.7, 3.3], from: [-1.05, -1.60, 0] },
-    { at: [0.42, -0.42, 0.10], size: 0.30, pose: [0.55, -0.65, 2.9, 4.2], from: [-0.85, -1.80, 0] },
-    { at: [-0.50, -0.72, 0.30], size: 0.24, pose: [0.45, 0.25, 4.2, 4.9], from: [-1.05, -1.65, 0] },
+    { at: [0.26, 0.66, 0.25], size: 0.48, pose: [0.85, -0.45, 0.2, 2.6], from: [-0.95, -1.75, 0] },
+    { at: [-0.24, -0.10, 0.40], size: 0.38, pose: [0.80, 0.10, 1.7, 3.3], from: [-1.05, -1.60, 0] },
+    { at: [0.40, -0.72, 0.10], size: 0.28, pose: [0.55, -0.65, 2.9, 4.2], from: [-0.85, -1.80, 0] },
   ] : [
-    { at: [1.62, 0.34, 0.25], size: 0.90, pose: [0.88, -0.45, 0.2, 2.8], from: [-2.9, -1.75, 0] },
-    { at: [0.08, 0.10, 0.45], size: 0.70, pose: [0.80, 0.05, 1.7, 3.4], from: [-3.05, -1.55, 0] },
-    { at: [1.02, -0.80, 0.30], size: 0.50, pose: [0.50, -0.75, 2.9, 4.4], from: [-2.7, -1.85, 0] },
-    { at: [-1.22, -0.22, 0.30], size: 0.52, pose: [0.62, 0.30, 4.4, 4.0], from: [-3.1, -1.45, 0] },
-    { at: [-2.12, -0.52, 0.20], size: 0.30, pose: [0.35, 0.25, 5.4, 5.0], from: [-3.1, -1.5, 0] },
+    { at: [1.62, 0.36, 0.25], size: 0.90, pose: [0.88, -0.45, 0.2, 2.8], from: [-2.9, -1.75, 0] },
+    { at: [-0.12, -0.04, 0.45], size: 0.66, pose: [0.80, 0.05, 1.7, 3.4], from: [-3.05, -1.55, 0] },
+    { at: [1.16, -0.98, 0.30], size: 0.46, pose: [0.50, -0.75, 2.9, 4.4], from: [-2.7, -1.85, 0] },
+    { at: [-1.56, -0.36, 0.30], size: 0.42, pose: [0.62, 0.30, 4.4, 4.0], from: [-3.1, -1.45, 0] },
   ];
   let sd = 7; const rnd = (a = 0, b = 1) => { sd = (sd * 16807) % 2147483647; return a + (b - a) * (sd / 2147483647); };
   const add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k), sub = (a, b) => a.map((x, i) => x - b[i]), mul = (a, k) => a.map((x) => x * k);
@@ -333,10 +326,10 @@ void main(){
   HEADS.forEach((f, h) => { // leaves along each stem
     const axis = mat(f.pose), neck = add(f.at, axis, -0.62 * f.size), dx = f.at[0] - f.from[0], dy = f.at[1] - f.from[1];
     const c1 = [f.from[0] + dx * 0.38, f.from[1] + dy * 0.12, 0], c2 = add(add(neck, axis, -0.45 * f.size), [-dx * 0.10, -dy * 0.12, 0]);
-    const spots = TINY ? [0.50, 0.70, 0.88] : f.size > (TALL ? 0.35 : 0.6) ? [0.38, 0.62, 0.86] : f.size > 0.35 ? [0.54, 0.84] : [0.74];
+    const spots = TINY ? [0.62, 0.86] : f.size > (TALL ? 0.35 : 0.6) ? [0.52, 0.84] : [0.80];
     spots.forEach((v, k) => { // oleander leaves come in threes
       const p = bez(f.from, c1, c2, neck, v), T = norm(sub(bez(f.from, c1, c2, neck, v + 0.01), p)), N = [-T[1], T[0], 0], len = (TALL ? 0.44 : 0.80) * (LILAC ? 0.60 : MIMOSA ? 0.78 : 1) * (0.72 + 0.42 * f.size) * (1 - 0.07 * k), t0 = f.pose[3] - 2.2 + v * 1.6;
-      [[0.85, 0.12], [-0.85, 0.20], [k % 2 ? 0.30 : -0.30, 0.75]].forEach(([n, z], j) => {
+      [[0.85, 0.12], [-0.85, 0.20], [k % 2 ? 0.30 : -0.30, 0.75]].slice(0, TINY ? 2 : 3).forEach(([n, z], j) => {
         const d = norm(add(add(mul(T, 0.95), N, n * (0.85 + 0.12 * ((h + k + j) % 3))), [0, 0, z]));
         const up = norm(add([-0.10, 0.42, 0.85], d, -0.35));
         LEAVES.push({ root: add(p, [0, 0, 0.01 + 0.012 * j]), dir: d, up, len: len * (j === 2 ? 0.74 : 0.94 + 0.06 * ((h + k) % 2)), wid: len * ((LILAC ? 0.29 : MIMOSA ? 0.24 : 0.135) + 0.012 * ((h + 2 * k + j) % 3)), start: t0 + j * 0.22, droop: 0.42 + 0.16 * ((h + k + j) % 3), seed: LEAVES.length * 1.7 });
@@ -377,7 +370,7 @@ void main(){
   }
   const PLAIN = gi.length, FLOWERS = []; let sf = 23; const rn = (a = 0, b = 1) => { sf = (sf * 16807) % 2147483647; return a + (b - a) * (sf / 2147483647); };
   if (!TINY) HEADS.forEach((f) => {
-    const S = f.size, n = S > (TALL ? 0.35 : 0.6) ? 6 : S > (TALL ? 0.26 : 0.4) ? 5 : 3, buds = n > 5 ? 5 : 3;
+    const S = f.size, n = S > (TALL ? 0.35 : 0.6) ? 5 : S > (TALL ? 0.30 : 0.44) ? 4 : 3, buds = n > 4 ? 3 : 2;
     const stalk = (tip, start, thick) => patch(6, 9, (a, v) => {
       const m = add(add(f.neck, f.axis, 0.52 * S), sub(tip, f.neck), 0.10), at = (x) => bez(f.neck, m, add(tip, f.axis, -0.12 * S), tip, x), p = at(v), T = norm(sub(at(v + 0.02), p)), X = norm(cross(T, [0, 0.1, 1])), Y = cross(X, T), an = a * Math.PI * 2, q = add(mul(X, Math.cos(an)), Y, Math.sin(an));
       return [...add(p, q, thick * (1 + 0.9 * Math.pow(v, 9))), ...q, ...p, -9, 0.5, 1];
@@ -404,7 +397,7 @@ void main(){
   // Threads leave the outer petals and wind into loose loops, a few fine strands to each path
   const threads = HEADS.map((f) => {
     const data = [], first = [], count = [], N = 72;
-    for (let k = 0; k < 20; k++) {
+    for (let k = 0; k < 9; k++) {
       const an = rnd(0, 6.28), dir = rnd() < 0.5 ? -1 : 1, y0 = rnd(0.05, 0.5), loop = rnd(0.14, 0.34), turns = rnd(0.8, 1.7), wind = rnd(0.5, 1.5) * dir, reach = rnd(0.10, 0.42), rise = rnd(-0.25, 0.45), ph = rnd(0, 9), delay = rnd(0, 2.2);
       const strands = 3 + ((k * 7) % 4);
       for (let m = 0; m < strands; m++) {
@@ -432,8 +425,9 @@ void main(){
   // Only a few fly, each around a flower of its own. As the flowers close they settle one after another, those on the
   // last flowers to open first, and what is left keeps closer and closer in.
   const near = (f) => HEADS.reduce((a, h) => (Math.hypot(h.at[0] - f.c[0], (h.at[1] - f.c[1]) * .6) < Math.hypot(a.at[0] - f.c[0], (a.at[1] - f.c[1]) * .6) ? h : a));
+  if (TINY && !TALL) flies.forEach((f) => { if (f.c[1] > -0.6 && f.c[0] < 0.9) f.c[0] = 0.9; }); // clear of the words
   if (!TALL) flies[11].born = [3.45, 0.35, 0.5, 8.4];
-  const shown = (TALL ? [2, 3, 6] : [0, 1, 2, 7, 11, 14]).map((i) => { const f = flies[i], hidden = i % 2 === 1 && i !== 11; return { ...f, head: near(f), at: f.born[3], fly: hidden ? 1 : 0, stay: hidden ? 0 : 1 }; });
+  const shown = (TALL ? [2, 3, 6] : [0, 2, 7, 11]).map((i) => { const f = flies[i], hidden = i % 2 === 1 && i !== 11; return { ...f, head: near(f), at: f.born[3], fly: hidden ? 1 : 0, stay: hidden ? 0 : 1 }; });
   shown.slice().sort((a, b) => a.head.pose[3] - b.head.pose[3]).forEach((f, i, all) => { f.leaves = 4 + 4.4 * i / Math.max(1, all.length - 1); });
   const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
