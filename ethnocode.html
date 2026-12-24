@@ -21,13 +21,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 
 <button class="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu">Menu</button>
 <dialog class="menu" id="menu" aria-label="Menu">
-  <button class="menu-close" type="button">Close</button>
+  <button class="menu-close" type="button"><span>Close</span></button>
   <nav aria-label="Main">
     <a href="index.html" style="--i:0">Index</a>
     <a href="index.html#work" style="--i:1">Work</a>
@@ -36,6 +36,7 @@
   </nav>
 </dialog>
 
+<div id="roses" data-art="aurora" aria-hidden="true" style="position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none"></div>
 <header class="mast">
   <p class="name" id="name"><a href="index.html" aria-label="Mohammadamin Zare"><span>Mohammad<span>amin</span></span> <span>Zare</span></a></p>
   <div class="strap">
@@ -120,6 +121,8 @@
 </footer>
 
 <script src="fit.js?v=16"></script>
-<script src="menu.js?v=30"></script>
+<script src="menu.js?v=31"></script>
+<script src="aurora.js?v=2"></script>
+<script src="roses.js?v=45"></script>
 </body>
 </html>
