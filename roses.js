@@ -1,12 +1,12 @@
-// The roses and butterflies behind the page are two videos: one opens, then the other carries on from its last
+// The oleanders and butterflies behind the page are two videos: one opens, then the other carries on from its last
 // frame and repeats without a seam, so the stems, threads and wings never stop moving.
-// They soften once you scroll past the opening, so the text over them stays easy to read.
+// They soften as you scroll, so the text over them stays easy to read.
 (() => {
   const box = document.getElementById("roses");
   if (!box) return;
   const size = matchMedia("(orientation: portrait)").matches ? "tall" : "wide";
-  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/garden-${size}.webp?v=13`; box.replaceChildren(i); };
-  const video = (part) => { const v = document.createElement("video"); v.muted = v.playsInline = true; v.tabIndex = -1; v.preload = "auto"; v.src = `img/garden-${size}-${part}.mp4?v=13`; return v; };
+  const still = () => { const i = new Image(); i.alt = ""; i.src = `img/garden-${size}.webp?v=16`; box.replaceChildren(i); };
+  const video = (part) => { const v = document.createElement("video"); v.muted = v.playsInline = true; v.tabIndex = -1; v.preload = "auto"; v.src = `img/garden-${size}-${part}.mp4?v=16`; return v; };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) still();
   else {
     const opening = video("open"); box.append(opening);
@@ -18,9 +18,12 @@
       on.play().then(() => (on.requestVideoFrameCallback ? on.requestVideoFrameCallback(gone) : gone())).catch(() => {});
     });
   }
-  // faded from the moment the first caption comes into view, and all the way down from there
-  const fade = new IntersectionObserver(([e]) => box.classList.toggle("back", e.isIntersecting), { rootMargin: "1000000px 0px 60px 0px" });
-  fade.observe(document.querySelector(".plates .cap"));
+  // The garden fades little by little as you scroll, and is at its faintest by the time the first caption is up.
+  const FAINT = .17, caption = document.querySelector(".plates .cap"); let end = 1, due = 0;
+  const fade = () => { due = 0; const x = Math.min(1, Math.max(0, scrollY / end)); box.style.opacity = (1 - (1 - FAINT) * x * x * (3 - 2 * x)).toFixed(3); };
+  const measure = () => { end = Math.max(200, caption.getBoundingClientRect().top + scrollY - innerHeight * .9); fade(); };
+  addEventListener("scroll", () => { due ||= requestAnimationFrame(fade); }, { passive: true });
+  addEventListener("resize", measure); addEventListener("load", measure); document.fonts.ready.then(measure); measure();
 })();
 
 // The project videos are 4K: only play one while a good part of it is on screen
