@@ -20,19 +20,22 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=hlines">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body id="top">
-<video id="roses" muted playsinline aria-hidden="true" tabindex="-1"></video>
-<canvas id="butterflies" aria-hidden="true"></canvas>
+<div id="roses" aria-hidden="true" style="position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none"></div>
 
-<nav class="tabs" aria-label="Main">
-  <a href="#top" aria-current="page">Index</a>
-  <a href="#work">Work</a>
-  <a href="#about">About</a>
-  <a href="#contact">Contact</a>
-</nav>
+<button class="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <button class="menu-close" type="button">Close</button>
+  <nav aria-label="Main">
+    <a href="#top" style="--i:0">Index</a>
+    <a href="#work" style="--i:1">Work</a>
+    <a href="#about" style="--i:2">About</a>
+    <a href="#contact" style="--i:3">Contact</a>
+  </nav>
+</dialog>
 
 <header class="mast">
   <h1 class="name" id="name">Mohammadamin Zare</h1>
@@ -137,8 +140,8 @@
   <span>London</span>
 </footer>
 
-<script src="fit.js"></script>
-<script src="roses.js"></script>
-<script src="butterflies.js"></script>
+<script src="fit.js?v=11"></script>
+<script src="menu.js?v=11"></script>
+<script src="roses.js?v=11"></script>
 </body>
 </html>
