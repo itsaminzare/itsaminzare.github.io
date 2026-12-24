@@ -212,18 +212,17 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .opening { height: calc(100svh - 178px); min-height: 300px; }
 }
 
-/* ---- phones: the name on two lines, each as wide as the screen, and the line under it as two ruled rows ---- */
+/* ---- phones: the name on three lines in one size, in the same tall letters as on laptops, and the line under it as two ruled rows ---- */
 @media (max-width: 760px) {
   .mast { padding-top: 52px; }
-  .name { font-size: 12.6vw; line-height: .8; }
+  .name { --tall: 1.4; font-size: 17.5vw; letter-spacing: -.055em; transform: scaleY(var(--tall)); transform-origin: top; margin-bottom: calc((var(--tall) - 1) * 2.4em); }
   .name span { display: block; width: fit-content; }
-  .name span + span { font-size: 3.08em; line-height: .74; margin: .045em 0 0 -.012em; }
   .strap.lead { grid-template-columns: auto auto; justify-content: space-between; gap: 0; padding: 0; margin-top: 18px; }
   .strap.lead > * { font-size: calc((100vw - 2 * var(--pad)) * .0443); white-space: nowrap; padding: 9px 0 8px; }
   .strap.lead > :nth-child(2):not(:last-child) { grid-row: 1; border-bottom: var(--rule); }
   .strap.lead > :first-child { grid-row: 2; }
   .strap.lead > :last-child { grid-row: 2; }
-  .opening { height: calc(100svh - 152px - 47vw); }
+  .opening { height: calc(100svh - 188px - 58vw); }
 }
 
 /* Touch screens: the garden is always as tall as the screen with the address bar gone (and a little more),
@@ -232,9 +231,9 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   #roses { bottom: auto !important; height: calc(100vh + 40px); height: calc(100lvh + 40px); }
 }
 
-/* ---- laptops, front page: the name on two lines, the first as wide as the page ---- */
+/* ---- laptops, front page: the name on one line, almost edge to edge, in taller letters ---- */
 @media (min-width: 761px) and (min-height: 501px) {
-  h1.name { font-size: 11.4vw; }
-  h1.name span { display: block; width: fit-content; }
-  .opening { height: calc(100svh - 150px - 18.4vw); }
+  .mast:has(h1), body:has(h1.name) :is(.menu-open, .menu-close) { --pad: 18px; }
+  h1.name { --tall: 1.5; font-size: 9vw; letter-spacing: -.055em; transform: scaleY(var(--tall)); transform-origin: top; margin-bottom: calc((var(--tall) - 1) * .8em); }
+  .opening { height: calc(100svh - 148px - 7.2vw * 1.5); }
 }
