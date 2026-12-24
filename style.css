@@ -10,7 +10,7 @@ html { scroll-behavior: smooth; } [id] { scroll-margin-top: 56px; }
   --pad: clamp(16px, 3vw, 44px);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--paper); color: var(--ink); }
+html { background: var(--paper); } body { color: var(--ink); }
 body { font: 400 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
@@ -151,13 +151,11 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #about { display: block; margin-top: clamp(56px, 8vw, 120px); border-top: var(--rule); padding-top: clamp(28px, 4vw, 56px); }
 
-/* ---- the roses beside the about text (bloom.js) ---- */
-.with-bloom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); padding: 0 var(--pad); margin-top: clamp(48px, 7vw, 96px); align-items: start; }
-.with-bloom .col { margin: 0; padding: 0; }
-.with-bloom .col h2:first-child { margin-top: 0; }
-.bloom .frame { display: block; width: 100%; cursor: pointer; appearance: none; border-radius: 0; }
-.bloom .frame:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
-.bloom canvas { display: block; width: 100%; aspect-ratio: 4 / 5; background: #000; }
-.bloom.flat canvas { visibility: hidden; }
-.bloom.flat .frame { background: url(img/bloom.webp) center / cover content-box #000; }
-@media (max-width: 760px) { .with-bloom { grid-template-columns: 1fr; } }
+/* ---- roses behind the whole page, growing from the bottom left to the top right (roses.js) ---- */
+#roses { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; z-index: -1; pointer-events: none; transition: opacity .6s, filter .6s; }
+#roses.back { opacity: .42; filter: saturate(.75); } /* softer once there is text over them, but still roses */
+#butterflies { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; transition: opacity .6s; }
+#roses.back + #butterflies { opacity: .45; }
+.opening { height: calc(100vh - 230px); height: calc(100svh - 230px); min-height: 320px; }
+.opening + .plates { margin-top: 0; }
+@media (max-width: 760px) { .opening { height: calc(100svh - 130px); } }
