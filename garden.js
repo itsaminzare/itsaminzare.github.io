@@ -1,6 +1,6 @@
 // Flowers drawn live, each page its own: pink oleander on the front page, yellow mimosa for Gower Street, purple lilac for
 // EthnoCode. All open from the bottom left to the top right, and are lit, veined and printed the same way. Two things move them, and they are independent: "growth" is how far they have opened, "clock" is
-// the air: the stems sway, the threads drift and the butterflies fly at every stage of opening.
+// the air: the stems sway and the butterflies fly at every stage of opening.
 window.makeGarden = (canvas, TALL, kind = "garden") => {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
@@ -244,12 +244,15 @@ layout(location=0) in vec2 a; out vec2 q; void main(){ q = a*.5+.5; gl_Position 
 precision highp float; in vec2 q; uniform sampler2D tex; uniform vec2 cells; out vec4 c;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 void main(){
-  vec2 g = q*cells, id = floor(g), f = fract(g)-.5; vec2 e = .5/cells; vec3 s = (texture(tex,(id+.5)/cells+vec2(e.x,e.y)).rgb + texture(tex,(id+.5)/cells+vec2(-e.x,e.y)).rgb + texture(tex,(id+.5)/cells+vec2(e.x,-e.y)).rgb + texture(tex,(id+.5)/cells-e).rgb)*.25;
-  float ink = 1.-min(min(s.r,s.g),s.b), r = mix(.0,.66,smoothstep(.0,.55,ink)); // darker cells print bigger dots
-  float dotv = ink < .015 ? 0. : 1.-smoothstep(r-.16, r+.10, length(f));
-  vec3 col = mix(vec3(1.), s, dotv*.62 + .38*smoothstep(.0,.25,ink));
+  vec2 g = q*cells, id = floor(g), f = fract(g)-.5; vec2 e = .5/cells; vec4 t = (texture(tex,(id+.5)/cells+vec2(e.x,e.y)) + texture(tex,(id+.5)/cells+vec2(-e.x,e.y)) + texture(tex,(id+.5)/cells+vec2(e.x,-e.y)) + texture(tex,(id+.5)/cells-e))*.25; vec3 s = t.rgb;
+  // the flowers in one black ink, as in a newspaper: nothing but dots on the paper, bigger where it is darker
+  float tone = clamp(${MIMOSA ? "1.35*(1.-dot(s,vec3(0.,.80,.20)))" : "1.-dot(s,vec3(.40,.46,.14))"}, 0., 1.), r = mix(.10,.60,smoothstep(.05,.92,tone));
+  vec3 col = vec3(tone < .035 ? 1. : smoothstep(r-.15, r+.13, length(f)));
+  // the butterflies, marked in the fourth channel, keep their colours
+  float ink = 1.-min(min(s.r,s.g),s.b), rc = mix(.0,.66,smoothstep(.0,.55,ink)), dotv = ink < .015 ? 0. : 1.-smoothstep(rc-.16, rc+.10, length(f));
+  col = mix(col, mix(vec3(1.), s, dotv*.62 + .38*smoothstep(.0,.25,ink)), smoothstep(.2,.6,t.a));
   col = mix(vec3(1.), col, smoothstep(.0,.0001,q.y));
-  c = vec4(${TINY && TALL ? "mix(col, vec3(1.), .26)" : "col"}, 1.); // lighter on a phone, where the words lie over it
+  c = vec4(${TINY && TALL ? "mix(col, vec3(1.), .30)" : "col"}, 1.); // lighter on a phone, where the words lie over it
 }`;
   const prog = (v, f) => {
     const p = gl.createProgram();
@@ -462,7 +465,7 @@ void main(){
   const paint = (time, clock, dt = 0) => {
     settle(time, dt);
     if (time < .03) { into(null); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; } // shut
-    into(soft); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    into(soft); gl.colorMask(true, true, true, true); gl.clearColor(1, 1, 1, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.colorMask(true, true, true, false); gl.enable(gl.DEPTH_TEST);
     if (TINY) { gl.useProgram(P.tiny.p); common(P.tiny, time, clock); gl.bindVertexArray(tinyMesh.vao); gl.drawElementsInstanced(gl.TRIANGLES, tinyMesh.n, gl.UNSIGNED_SHORT, 0, tiny.length / 12); }
     gl.useProgram(P.green.p); common(P.green, time, clock); gl.bindVertexArray(greenMesh.vao); gl.uniform4f(P.green.u("pull"), 0, 0, 0, 1); gl.drawElements(gl.TRIANGLES, PLAIN, gl.UNSIGNED_SHORT, 0);
     const step5 = (a, b) => { const x = Math.min(1, Math.max(0, (time - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };
@@ -475,13 +478,11 @@ void main(){
     const fly = (pr, f) => { gl.useProgram(pr.p); common(pr, clock, clock); for (const u of ["c", "amp", "ph", "k", "born"]) gl.uniform4f(pr.u(u), ...f.now[u]); gl.uniform3f(pr.u("perch"), ...f.head.at); gl.uniform3f(pr.u("hue"), ...f.hue[0]); gl.uniform3f(pr.u("heart"), ...f.hue[1]); };
     const solid = (f) => { gl.bindVertexArray(wingMesh.vao); fly(P.wing, f); gl.drawElementsInstanced(gl.TRIANGLES, wingMesh.n, gl.UNSIGNED_SHORT, 0, 4); fly(P.body, f); gl.drawElements(gl.TRIANGLES, wingMesh.n, gl.UNSIGNED_SHORT, 0); };
     const trail = (f) => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(wakeMesh.vao); fly(P.wake, f); for (let m = 0; m < 5; m++) gl.drawArrays(gl.LINE_STRIP, m * 48, 48); gl.depthMask(true); gl.disable(gl.BLEND); };
-    gl.useProgram(P.thread.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    HEADS.forEach((f, i) => { if (time < f.pose[3] + 3) return; common(P.thread, time, clock, { ...f, size: f.size * 1.22 }); gl.bindVertexArray(threads[i].vao); threads[i].first.forEach((s, k) => gl.drawArrays(gl.LINE_STRIP, s, threads[i].count[k])); });
     gl.depthMask(true); gl.disable(gl.BLEND);
-    for (const f of shown) if (!f.now.gone) { gl.clear(gl.DEPTH_BUFFER_BIT); trail(f); solid(f); } // in front of everything, one at a time
+    for (const f of shown) if (!f.now.gone) { gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(true, true, true, true); solid(f); gl.colorMask(true, true, true, false); } // in front of everything, one at a time
     gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, soft.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.f); gl.blitFramebuffer(0, 0, soft.w, soft.h, 0, 0, soft.w, soft.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    into(null); gl.useProgram(P.print.p); bind(0, scene); gl.uniform1i(P.print.u("tex"), 0); gl.uniform2f(P.print.u("cells"), ...cells); full();
+    gl.colorMask(true, true, true, true); into(null); gl.useProgram(P.print.p); bind(0, scene); gl.uniform1i(P.print.u("tex"), 0); gl.uniform2f(P.print.u("cells"), ...cells); full();
   };
   return { paint, end: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
 };
