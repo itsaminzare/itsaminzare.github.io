@@ -4,6 +4,7 @@ html { scroll-behavior: smooth; } [id] { scroll-margin-top: 64px; }
   --paper: #fff;
   --ink: #000;
   --grey: #6b6b6b;
+  --soft: #5c5c5c;
   --rule: 1px solid #000;
   --sans: "Arimo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --pad: clamp(16px, 3vw, 44px);
@@ -108,32 +109,25 @@ figcaption b { white-space: nowrap; }
 .plate:hover .go { text-decoration: underline; text-underline-offset: 3px; }
 .cap p { grid-column: 2 / 4; font: 700 15px/1.4 var(--sans); max-width: 46ch; margin-top: -6px; }
 
-/* ---- facts, ruled like an archive record ---- */
-.record { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); background: rgba(255,255,255,.8); }
-.record .bar { background: var(--ink); color: var(--paper); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: -.02em; padding: 7px 10px; }
-.record dl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.record dl > div { padding: 10px; border-right: var(--rule); }
-.record dl > div:last-child { border-right: 0; }
-.record dt { color: #444; font-size: 13px; }
-.record dd { font-size: 15px; margin-top: 2px; }
-.record dd a { text-underline-offset: 2px; }
-
 /* ---- a project page: standfirst, narrow column, figures ---- */
 .stand { padding: 0 var(--pad); max-width: 30em; font: 700 clamp(22px, 2.5vw, 38px)/1.22 var(--sans); letter-spacing: -.015em; }
 .hero { padding: 0 var(--pad) clamp(30px, 4vw, 56px); }
 /* text in two columns under a rule: what it is about on the left, the words from the first third on */
-.parts { margin: clamp(48px, 7vw, 96px) var(--pad) 0; }
-.parts section { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; border-top: var(--rule); padding: 14px 0 clamp(36px, 4.5vw, 64px); }
-.parts h2 { font: 700 clamp(20px, 1.9vw, 28px)/1.15 var(--sans); letter-spacing: -.015em; }
-.parts div { max-width: 40em; font: 700 17px/1.5 var(--sans); }
-.parts p + p { margin-top: .9em; }
-.parts ul { list-style: none; }
-.parts li { padding: 10px 0; border-top: var(--rule); }
-.parts li:first-child { border-top: 0; padding-top: 0; }
-.parts dl { max-width: 40em; font: 700 17px/1.5 var(--sans); }
-.parts dl > div { display: grid; grid-template-columns: 8em 1fr; gap: 16px; padding: 10px 0; border-top: var(--rule); max-width: none; font-size: inherit; }
-.parts dl > div:first-child { border-top: 0; padding-top: 0; }
-.parts dt { font-weight: 700; }
+.parts { margin: clamp(56px, 8vw, 120px) var(--pad) 0; }
+.parts section { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; border-top: var(--rule); padding: 16px 0 clamp(64px, 8vw, 128px); }
+.parts h2 { font: 700 clamp(20px, 1.9vw, 28px)/1.15 var(--sans); letter-spacing: -.04em; }
+.parts section > div, .parts dl, .parts ol { max-width: 40em; font: 700 17px/1.5 var(--sans); }
+.parts p + p { margin-top: 1em; }
+/* no lines or boxes among the words: space keeps the points apart, and the smaller matter is grey */
+.parts ul, .parts ol { list-style: none; }
+.parts li + li { margin-top: 28px; }
+.parts li { color: var(--soft); }
+.parts li b, .parts .what { display: block; font-size: 1.18em; line-height: 1.3; letter-spacing: -.04em; color: var(--ink); margin-bottom: 3px; }
+.parts .entries li { display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: baseline; }
+.parts .note { max-width: 32em; grid-column: 1; }
+.parts dl { display: grid; gap: 10px; }
+.parts dl > div { display: grid; grid-template-columns: 8em 1fr; gap: 16px; }
+.parts dt { color: var(--soft); }
 .parts dd a { text-underline-offset: 3px; }
 .hero figcaption { justify-content: space-between; gap: 24px; padding-top: 10px; font-size: 15px; }
 .hero figcaption a { font-weight: 700; white-space: nowrap; text-underline-offset: 3px; }
@@ -163,35 +157,21 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .strap > :nth-child(2):not(:last-child) { display: none; }
   .strap > :last-child { grid-column: 2; }
   .plates { grid-template-columns: 1fr; gap: 36px; }
-  .record dl { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
-  .record dl > div:nth-child(2) { border-right: 0; }
-  .record dl > div:nth-child(-n+2) { border-bottom: var(--rule); }
   .figures { grid-template-columns: 1fr; }
   .figures > div { border-right: 0; border-bottom: var(--rule); }
   .figures > div:last-child { border-bottom: 0; }
   .parts section { grid-template-columns: 1fr; gap: 10px; }
-  .parts div, .parts dl { font-size: 16px; }
+  .parts section > div, .parts dl, .parts ol { font-size: 16px; }
+  .parts .entries li { grid-template-columns: 1fr; }
   .parts dl > div { grid-template-columns: 6.5em 1fr; }
   .hero figcaption { flex-direction: column; gap: 8px; }
   footer { flex-direction: column; gap: 6px; }
 }
 
-/* ---- about: a chronology ruled like a ledger ---- */
-.chron { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border: var(--rule); background: rgba(255,255,255,.8); }
-.chron .bar { background: var(--ink); color: var(--paper); font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: -.02em; padding: 7px 10px; }
-.chron ol { list-style: none; }
-.chron + .chron { margin-top: 28px; }
-.chron li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 10px; border-top: var(--rule); align-items: baseline; }
-.chron li:first-child { border-top: 0; }
-.chron .yr { font: 700 13px var(--sans); font-variant-numeric: tabular-nums; }
-.chron .what { font: 700 17px/1.25 var(--sans); }
-.chron .note { font: 700 15px/1.4 var(--sans); color: #333; }
 .reach { margin: clamp(48px, 7vw, 96px) var(--pad) 0; border-top: var(--rule); padding-top: 12px; }
-.reach a { display: block; font: 700 clamp(40px, 6vw, 96px)/1.05 var(--sans); letter-spacing: -.03em; text-decoration: none; border-bottom: var(--rule); padding: 6px 0 10px; }
+.reach a { display: block; font: 700 clamp(40px, 6vw, 96px)/1.05 var(--sans); letter-spacing: -.03em; text-decoration: none; padding: 4px 0; }
 .reach a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 10px; }
 @media (max-width: 760px) {
-  .chron li { grid-template-columns: 4.5em 1fr; }
-  .chron .note { grid-column: 2; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #about { display: block; margin-top: clamp(56px, 8vw, 120px); border-top: var(--rule); padding-top: clamp(28px, 4vw, 56px); }
@@ -217,12 +197,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- phones, upright or on their side: print you can read, links you can hit with a thumb ---- */
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
-  .caps, .cap .no, .cap .go, .record .bar, .chron .bar, footer { font-size: 13px; }
   .strap > * { font-size: 13px; }
   .strap a { display: inline-block; padding: 14px 0; margin: -14px 0; }
-  figcaption, .record dt { font-size: 14px; }
-  .record dd, .chron .note { font-size: 15px; }
-  .record dd a, .parts p a { display: inline-block; padding: 11px 4px; margin: -11px -4px; }
   .frame { padding: 6px; }
   .cap p { margin-top: -4px; }
   footer { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -230,9 +206,6 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .cap { gap: 12px; }
   .cap p { grid-column: 1 / -1; margin-top: 0; }
-  .record dl > div:nth-child(3):last-child { grid-column: 1 / -1; }
-  .chron li { grid-template-columns: 1fr; gap: 3px; padding: 13px 10px 14px; }
-  .chron .note { grid-column: 1; }
   .strap.lead > * { font-size: min(13px, 3.75vw); }
   .opening { height: calc(100svh - 134px); min-height: 200px; }
 }
@@ -283,8 +256,5 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 /* a phone on its side: the line under the name is as tall as on the front page */
 @media (min-width: 761px) and (max-height: 500px) { .strap.lead a { padding: 0; } }
-/* with everything in one weight, the opening words of a point stand on a line of their own */
-.parts li b { display: block; font-size: 1.18em; letter-spacing: -.04em; }
-.parts h2 { letter-spacing: -.04em; }
 .next strong { white-space: nowrap; }
 @media (max-width: 760px) { .next strong { font-size: 9.8vw; } }
