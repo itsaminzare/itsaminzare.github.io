@@ -137,10 +137,10 @@ void main(){ vec3 n = vN/max(length(vN),.05); float lit = lamp(n, normalize(vec3
   c = vec4(mix(stem, leaf, vKind), 1.); }`;
   // Butterflies: the same soft mesh, dots and light as the petals, with wings that hinge on the body and bend
   const FLY = COMMON + `
-uniform vec4 c, amp, ph, k; uniform vec4 born; uniform vec3 perch; // amp.w: how far it has flown in from born.xyz; born.w: 1 out in the air, 0 settled on its flower
+uniform vec4 c, amp, ph, k; uniform vec4 born; uniform vec4 perch; // amp.w: how much of the way in from born.xyz is left, perch.w: how fast that shrinks; born.w: 1 out in the air, 0 settled on its flower
 vec3 path(float t){ float w = t*O;
   vec3 q = c.xyz + vec3(sin(w*k.x+ph.x)*amp.x + sin(w*(k.y+1.)+ph.z)*amp.x*.30, sin(w*k.y+ph.y)*amp.y + sin(w*(k.x+2.)+ph.w)*amp.y*.28, sin(w*k.z+ph.z)*amp.z);
-  return mix(born.xyz, mix(perch, q, born.w), amp.w); }
+  return mix(perch.xyz, q, born.w) + (born.xyz - c.xyz)*(amp.w + perch.w*(t - time)); } // the way in is laid over the flight itself, so one runs into the other
 float beat(float t){ float w = t*O; return w*k.w + sin(w*2.+ph.x)*1.6 + sin(w*3.+ph.y)*1.1; }
 mat3 stance(float t){ vec3 v = path(t+.12)-path(t-.12); float lean = clamp(-v.x*4.2, -1.05, 1.05); return rz(lean + sin(t*O*2.+ph.w)*.12) * rx(-.72 + clamp(v.y*1.6,-.35,.35)) * ry(sin(t*O*3.+ph.z)*.35); }
 vec4 place(vec3 p){ float w = 1. - p.z*.13; return vec4(p.x/aspect*.62, p.y*.62 - .03, -p.z*.2*w, w); }
@@ -191,7 +191,7 @@ void main(){ vec3 n = normalize(vN); float l = max(0., dot(n, normalize(vec3(-.4
 layout(location=0) in vec2 g; out float vA, vCool;
 void main(){ float s = g.x, m = g.y, t = time - s*1.5, sd = mod(m,2.)<.5 ? 1. : -1.; mat3 q = stance(t);
   float curl = s*9. + m*1.7 - time*O*8.; vec3 p = path(t) + q*vec3(sd*(.10+.09*m)*(1.-s*.4), -.30, 0.)*c.w + vec3(cos(curl), sin(curl), 0.)*.16*s*c.w*(1.+m*.25);
-  vA = smoothstep(0.,.08,s)*(1.-smoothstep(.45,1.,s))*mix(.75,.35,step(1.5,m))*born.w*smoothstep(.0,.2,amp.w); vCool = fract(m*.37); gl_Position = place(p + vec3(0.,0.,-.02)); }`;
+  vA = smoothstep(0.,.08,s)*(1.-smoothstep(.45,1.,s))*mix(.75,.35,step(1.5,m))*born.w; vCool = fract(m*.37); gl_Position = place(p + vec3(0.,0.,-.02)); }`;
   const WAKE_F = `#version 300 es
 precision highp float; in float vA, vCool; uniform vec3 hue; out vec4 o; void main(){ o = vec4(mix(hue*.85, hue*hue*.5, step(.5,vCool)), vA); }`;
   // Threads of light
@@ -430,16 +430,22 @@ void main(){
   const near = (f) => HEADS.reduce((a, h) => (Math.hypot(h.at[0] - f.c[0], (h.at[1] - f.c[1]) * .6) < Math.hypot(a.at[0] - f.c[0], (a.at[1] - f.c[1]) * .6) ? h : a));
   if (TINY && !TALL) flies.forEach((f) => { if (f.c[1] > -0.6 && f.c[0] < 0.9) f.c[0] = 0.9; }); // clear of the words
   if (TINY && TALL) flies.forEach((f) => { f.c[1] = Math.min(f.c[1], -0.25); });
-  if (!TALL) flies[11].born = [3.45, 0.35, 0.5, 8.4];
-  const shown = (TALL ? [2, 3, 6] : [0, 2, 7, 11]).map((i) => { const f = flies[i], hidden = i % 2 === 1 && i !== 11; return { ...f, head: near(f), at: f.born[3], fly: hidden ? 1 : 0, stay: hidden ? 0 : 1 }; });
+  const shown = (TALL ? [2, 3, 6] : [0, 2, 7, 11]).map((i) => {
+    // In from the nearer side, at the pace they fly anyway: a long way takes longer, not faster
+    const f = flies[i], side = f.c[0] < 0 ? -1 : 1, start = [side * (TALL ? 1.2 : 3.25), TINY ? f.c[1] - .25 : f.c[1] + (i % 4 ? .35 : -.3), f.c[2], 0], way = Math.hypot(start[0] - f.c[0], start[1] - f.c[1]);
+    return { ...f, born: start, head: near(f), at: 4.5 + i * .35, takes: 2 * way / (TALL ? .55 : .9), fly: 0, stay: 1 };
+  });
   shown.slice().sort((a, b) => a.head.pose[3] - b.head.pose[3]).forEach((f, i, all) => { f.leaves = 4 + 4.4 * i / Math.max(1, all.length - 1); });
   const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
   const settle = (growth, dt) => shown.forEach((f) => {
-    if (f.fly > 0 || growth > f.at) f.fly = Math.min(1, f.fly + dt / 3.6);
-    f.stay = Math.min(1, Math.max(0, f.stay + (growth > f.leaves ? dt : -dt) / .7));
+    if (f.fly > 0 || growth > Math.max(f.at, f.leaves)) {
+      f.fly = Math.min(1, f.fly + dt / f.takes); f.stay = Math.min(1, Math.max(0, f.stay + (growth > f.leaves ? dt : -dt) / .7));
+      if (!f.stay) { f.fly = 0; f.stay = 1; } // home; next time it flies in again
+    }
+    const left = (1 - f.fly) ** 2; // slows evenly the whole way in, with no brake at the end
     const close = 1 - smooth((growth - 3.5) / 5.5), k = mix(.45, .9, close), a = mix(.72, .34, close), h = f.head.at, stay = smooth(f.stay);
-    f.now = { c: [mix(f.c[0], h[0], k), mix(f.c[1], h[1], k), f.c[2], f.c[3] * stay], amp: [f.amp[0] * a, f.amp[1] * a, f.amp[2], smooth(f.fly)], ph: f.ph, k: f.k, born: [f.born[0], f.born[1], f.born[2], stay], gone: stay < .01 || f.fly <= 0 };
+    f.now = { c: [mix(f.c[0], h[0], k), mix(f.c[1], h[1], k), f.c[2], f.c[3] * stay], amp: [f.amp[0] * a, f.amp[1] * a, f.amp[2], left], ph: f.ph, k: f.k, born: [f.born[0], f.born[1], f.born[2], stay], rate: -2 * (1 - f.fly) / f.takes, gone: stay < .01 || f.fly <= 0 };
   });
 
   // ---- drawing ----
@@ -475,7 +481,7 @@ void main(){
     for (const l of LEAVES) { if (time < l.start) continue; for (const u of ["root", "dir", "up"]) gl.uniform3f(P.leaf.u(u), ...l[u]); gl.uniform4f(P.leaf.u("shape"), l.len, l.wid, l.start, l.droop); gl.uniform1f(P.leaf.u("seedL"), l.seed); gl.drawElements(gl.TRIANGLES, petalMesh.n, gl.UNSIGNED_SHORT, 0); }
     gl.useProgram(P.petal.p);
     for (const f of FLOWERS) { if (time < f.clump) continue; const g = out(f); common(P.petal, time, clock, { ...f, at: f.at.map((x, i) => f.neck[i] + (x - f.neck[i]) * g) }); gl.uniform1f(P.petal.u("count"), f.open); gl.uniform1f(P.petal.u("clump"), f.clump); const m = f.open < .5 ? budMesh : petalMesh; gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0, f.open < .5 ? 5 : 10); }
-    const fly = (pr, f) => { gl.useProgram(pr.p); common(pr, clock, clock); for (const u of ["c", "amp", "ph", "k", "born"]) gl.uniform4f(pr.u(u), ...f.now[u]); gl.uniform3f(pr.u("perch"), ...f.head.at); gl.uniform3f(pr.u("hue"), ...f.hue[0]); gl.uniform3f(pr.u("heart"), ...f.hue[1]); };
+    const fly = (pr, f) => { gl.useProgram(pr.p); common(pr, clock, clock); for (const u of ["c", "amp", "ph", "k", "born"]) gl.uniform4f(pr.u(u), ...f.now[u]); gl.uniform4f(pr.u("perch"), ...f.head.at, f.now.rate); gl.uniform3f(pr.u("hue"), ...f.hue[0]); gl.uniform3f(pr.u("heart"), ...f.hue[1]); };
     const solid = (f) => { gl.bindVertexArray(wingMesh.vao); fly(P.wing, f); gl.drawElementsInstanced(gl.TRIANGLES, wingMesh.n, gl.UNSIGNED_SHORT, 0, 4); fly(P.body, f); gl.drawElements(gl.TRIANGLES, wingMesh.n, gl.UNSIGNED_SHORT, 0); };
     const trail = (f) => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(wakeMesh.vao); fly(P.wake, f); for (let m = 0; m < 5; m++) gl.drawArrays(gl.LINE_STRIP, m * 48, 48); gl.depthMask(true); gl.disable(gl.BLEND); };
     gl.depthMask(true); gl.disable(gl.BLEND);
