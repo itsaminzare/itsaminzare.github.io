@@ -4,9 +4,9 @@ html { scroll-behavior: smooth; } [id] { scroll-margin-top: 64px; }
   --paper: #fff;
   --ink: #000;
   --grey: #6b6b6b;
-  --soft: #5c5c5c;
   --rule: 1px solid #000;
   --sans: "Arimo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --text: "Times New Roman", "Tinos", Times, serif; /* everything there is to read; names and labels stay in the sans */
   --pad: clamp(16px, 3vw, 44px);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,13 +40,15 @@ img { display: block; max-width: 100%; }
 @keyframes line-a-back { to { transform: translateY(-6px); } }
 @keyframes line-b-back { to { transform: translateY(6px); } }
 @keyframes label-out { to { opacity: 0; } }
-/* a pale strip behind the button once the page has moved; no blur, which would be redrawn on every scrolled frame */
-.menu-open::before {
-  content: ""; position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: 48px; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: rgba(255,255,255,.95); border-bottom: var(--rule);
-}
-.moved .menu-open::before { opacity: 1; }
-.menu-open:focus-visible, .menu-close:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+/* a strip behind the button once the page has moved: white paper that fills with black ink from left to right as you read, and is
+   full at the end. The button is drawn as the opposite of what is behind it, so it turns white as the ink passes under it (menu.js) */
+.ink { position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: 48px; pointer-events: none; opacity: 0; transition: opacity .25s; background: var(--paper); border-bottom: var(--rule); overflow: hidden; }
+.ink::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--read, 0)); transform-origin: left; }
+.moved .ink { opacity: 1; }
+html:has(.menu[open]:not(.closing)) .ink { opacity: 0; }
+.menu-open { color: #fff; mix-blend-mode: difference; }
+.menu-open::after { border-color: #fff; }
+.menu-open:focus-visible, .menu-close:focus-visible { outline: 2px solid; outline-offset: 4px; }
 .menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: none; color: var(--ink); overflow: hidden; }
 .menu::backdrop { background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: menu-in .6s ease both; transition: background .4s ease; }
 .menu nav { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -110,25 +112,25 @@ figcaption b { white-space: nowrap; }
 .cap p { grid-column: 2 / 4; font: 700 15px/1.4 var(--sans); max-width: 46ch; margin-top: -6px; }
 
 /* ---- a project page: standfirst, narrow column, figures ---- */
-.stand { padding: 0 var(--pad); max-width: 30em; font: 700 clamp(22px, 2.5vw, 38px)/1.22 var(--sans); letter-spacing: -.015em; }
+.stand { padding: 0 var(--pad); max-width: 21em; margin: 0 auto; text-align: center; font: 700 clamp(27px, 2.9vw, 44px)/1.1 var(--text); letter-spacing: -.02em; text-wrap: balance; }
 .hero { padding: 0 var(--pad) clamp(30px, 4vw, 56px); }
-/* text in two columns under a rule: what it is about on the left, the words from the first third on */
-.parts { margin: clamp(56px, 8vw, 120px) var(--pad) 0; }
-.parts section { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; border-top: var(--rule); padding: 16px 0 clamp(64px, 8vw, 128px); }
-.parts h2 { font: 700 clamp(20px, 1.9vw, 28px)/1.15 var(--sans); letter-spacing: -.04em; }
-.parts section > div, .parts dl, .parts ol { max-width: 40em; font: 700 17px/1.5 var(--sans); }
+/* the writing, set like a magazine interview: one narrow column in the middle, a bold line and the plain text under it, no rules */
+.parts { width: min(500px, 100% - 2*var(--pad)); margin: clamp(56px, 7vw, 104px) auto 0; font: 400 18px/1.24 var(--text); letter-spacing: -.01em; }
+.parts section + section { margin-top: 44px; }
+.parts h2 { font: inherit; font-weight: 700; margin-bottom: 11px; }
 .parts p + p { margin-top: 1em; }
-/* no lines or boxes among the words: space keeps the points apart, and the smaller matter is grey */
 .parts ul, .parts ol { list-style: none; }
-.parts li + li { margin-top: 28px; }
-.parts li { color: var(--soft); }
-.parts li b, .parts .what { display: block; font-size: 1.18em; line-height: 1.3; letter-spacing: -.04em; color: var(--ink); margin-bottom: 3px; }
-.parts .entries li { display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: baseline; }
-.parts .note { max-width: 32em; grid-column: 1; }
-.parts dl { display: grid; gap: 10px; }
-.parts dl > div { display: grid; grid-template-columns: 8em 1fr; gap: 16px; }
-.parts dt { color: var(--soft); }
+.parts li + li { margin-top: 14px; }
+.parts dl { display: grid; gap: 4px; }
+.parts dl > div { display: grid; grid-template-columns: 6em 1fr; gap: 16px; }
 .parts dd a { text-underline-offset: 3px; }
+/* a list of places and years gets a headline of its own */
+.parts section:has(.entries) { margin-top: clamp(84px, 9vw, 136px); }
+.parts section:has(.entries) h2 { font-size: clamp(30px, 2.9vw, 44px); line-height: 1.1; letter-spacing: -.02em; text-align: center; margin-bottom: 34px; }
+.parts .entries li { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
+.parts .entries li + li { margin-top: 30px; }
+.parts .what { font-weight: 700; }
+.parts .note { grid-column: 1 / -1; margin-top: 3px; }
 .hero figcaption { justify-content: space-between; gap: 24px; padding-top: 10px; font-size: 15px; }
 .hero figcaption a { font-weight: 700; white-space: nowrap; text-underline-offset: 3px; }
 
@@ -160,10 +162,6 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .figures { grid-template-columns: 1fr; }
   .figures > div { border-right: 0; border-bottom: var(--rule); }
   .figures > div:last-child { border-bottom: 0; }
-  .parts section { grid-template-columns: 1fr; gap: 10px; }
-  .parts section > div, .parts dl, .parts ol { font-size: 16px; }
-  .parts .entries li { grid-template-columns: 1fr; }
-  .parts dl > div { grid-template-columns: 6.5em 1fr; }
   .hero figcaption { flex-direction: column; gap: 8px; }
   footer { flex-direction: column; gap: 6px; }
 }
@@ -258,3 +256,14 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 761px) and (max-height: 500px) { .strap.lead a { padding: 0; } }
 .next strong { white-space: nowrap; }
 @media (max-width: 760px) { .next strong { font-size: 9.8vw; } }
+
+/* captions and the line under a project's name are for reading too; the way on is centred like the writing above it */
+.intro .note, .cap p, figcaption { font-family: var(--text); letter-spacing: -.01em; }
+.intro .note { font-size: clamp(18px, 1.6vw, 25px); }
+.cap p, figcaption { font-weight: 400; font-size: 17px; line-height: 1.25; }
+.plates .cap p { font-size: clamp(18px, 1.5vw, 22px); }
+.hero figcaption { font-size: 17px; } .hero figcaption a { font-weight: 700; }
+#about { border-top: 0; }
+.next, .reach { border-top: 0; text-align: center; margin-top: clamp(84px, 9vw, 136px); }
+.reach a { font-size: clamp(34px, 4.4vw, 68px); }
+@media (max-width: 760px) { .intro .note { font-size: min(17px, 4.3vw); } }
