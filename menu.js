@@ -16,8 +16,13 @@
   // The page stays put behind the menu. Its scrollbar is left alone: hiding it would widen the page and make everything jump
   for (const e of ["wheel", "touchmove"]) menu.addEventListener(e, (ev) => { if (!ev.ctrlKey && !(ev.touches?.length > 1)) ev.preventDefault(); }, { passive: false });
   menu.addEventListener("keydown", (ev) => { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(ev.key) || (ev.key === " " && ev.target.tagName !== "BUTTON")) ev.preventDefault(); });
-  const strip = () => document.documentElement.classList.toggle("moved", scrollY > 24); // the strip behind the button
-  addEventListener("scroll", strip, { passive: true }); strip();
+  // The strip behind the button shows once the page has moved, and fills with ink as far as you have read
+  const ink = document.createElement("i"); ink.className = "ink"; ink.ariaHidden = "true"; open.before(ink);
+  const strip = () => {
+    const page = document.documentElement, far = page.scrollHeight - innerHeight, read = far > 0 ? Math.min(1, Math.max(0, scrollY / (far - 2))) : 0;
+    page.classList.toggle("moved", scrollY > 24); ink.style.setProperty("--read", read.toFixed(4));
+  };
+  addEventListener("scroll", strip, { passive: true }); addEventListener("resize", strip); strip();
 })();
 
 // An upright phone has its own tall project videos, and stills to match; turning the phone picks again
