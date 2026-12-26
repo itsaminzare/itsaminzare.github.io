@@ -68,7 +68,7 @@
 
 // A project video plays the whole time any of it is on screen, moving or not, and rests once it has gone
 (() => {
-  const plates = [...document.querySelectorAll(".plate video")], menu = document.getElementById("menu"), seen = new Set();
+  const plates = [...document.querySelectorAll(".wall video")], menu = document.getElementById("menu"), seen = new Set();
   const play = () => { seen.forEach((v) => { if (v.paused) v.play().catch(() => {}); }); };
   const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else { seen.delete(e.target); e.target.pause(); } }); play(); });
   plates.forEach((v) => { v.autoplay = false; io.observe(v); });
