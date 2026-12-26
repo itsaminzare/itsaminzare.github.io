@@ -35,8 +35,8 @@ vec3 petal(vec2 q, float crown, float o, float s){
     float len = .20*(.62 + .38*abs(sin(u*7.9 + s*3.))), a = u*.64, rr = .15 + .10*v*len*5.;
     return vec3(sin(a)*rr, .33 + v*len, cos(a)*rr) * vec3(o, mix(.4,1.,o), o);
   }
-  float len = v*(1. - .17*pow(abs(u),3.) + .10*u*v), L = 1.24*mix(.95,1.05,s), rr = .035, h = 0., ds = len/8.;
-  for (int k=0; k<8; k++) {
+  float len = v*(1. - .17*pow(abs(u),3.) + .10*u*v), L = 1.24*mix(.95,1.05,s), rr = .035, h = 0., ds = len/${TALL ? "5." : "8."};
+  for (int k=0; k<${TALL ? 5 : 8}; k++) { // a phone gets fewer steps, points and samples: its dots are too coarse to show the difference
     float t = (float(k)+.5)*ds;
     float wide = mix(.30, 1.34 + (s-.5)*.22, smoothstep(.20,.40,t)) + .34*smoothstep(.70,1.05,t);
     float shut = .27 - .62*smoothstep(.25,1.,t);
@@ -55,7 +55,7 @@ void main(){
   o = clamp(o + sin(clock*3.*O + i*1.3)*.020*o, 0., 1.) * count;
   float grow = .64*ease(clump, clump+1.5, time) + .36*ease(-.8, 2.6, t);
   vec2 q = uv; float e = .012;
-  vec3 p = petal(q, crown, o, s), a = petal(q+vec2(e,0.), crown, o, s) - petal(q-vec2(e,0.), crown, o, s), b = petal(q+vec2(0.,e), crown, o, s) - petal(q-vec2(0.,e), crown, o, s);
+  vec3 p = petal(q, crown, o, s), ${TALL ? "a = petal(q+vec2(e,0.), crown, o, s) - p, b = petal(q+vec2(0.,e), crown, o, s) - p" : "a = petal(q+vec2(e,0.), crown, o, s) - petal(q-vec2(e,0.), crown, o, s), b = petal(q+vec2(0.,e), crown, o, s) - petal(q-vec2(0.,e), crown, o, s)"};
   mat3 m = facing() * ry(i*1.256637);
   vN = m * normalize(cross(b, a) + 1e-6); vUV = uv; vCrown = crown; vOpen = o; vSeed = s;
   gl_Position = project(m*p*head.w*grow + head.xyz);
@@ -93,11 +93,11 @@ layout(location=0) in vec2 uv;
 uniform vec3 root, dir, up; uniform vec4 shape; uniform float seedL; // length, half width, start, droop
 out vec3 vN; out vec2 vUV; out float vGrow;
 vec3 leaf(vec2 q, float k){
-  float u = q.x, v = q.y, ds = v/14., roll = pow(max(0., 1.-k), 1.35);
+  float u = q.x, v = q.y, ds = v/${TALL ? "8." : "14."}, roll = pow(max(0., 1.-k), 1.35);
   vec3 S = normalize(cross(dir, up)), U = normalize(cross(S, dir)), p = vec3(0.);
   float air = sin(clock*3.*O + seedL)*.10 + sin(clock*5.*O + seedL*2.3)*.045, side = sin(clock*2.*O + seedL*1.7)*.07 + (fract(seedL*.37)-.5)*.5;
   float ph = .30 + roll*.5;
-  for (int i=0; i<14; i++) { float t = (float(i)+.5)*ds;
+  for (int i=0; i<${TALL ? 8 : 14}; i++) { float t = (float(i)+.5)*ds;
     ph = .30 - shape.w*2.1*t*mix(.6,1.,t) + air*t + roll*(.10 + .75*t);
     p += (dir*cos(ph) + U*sin(ph) + S*side*t)*ds; }
   p *= shape.x*mix(.22*smoothstep(0., .06, k), 1., k);
@@ -109,7 +109,7 @@ vec3 leaf(vec2 q, float k){
 }
 void main(){
   float k = ease(shape.z, shape.z+2.4, time), e = .014; vec2 q = uv;
-  vec2 i = vec2(q.x, clamp(q.y, .06, .92)); vec3 a = leaf(i+vec2(e,0.),k)-leaf(i-vec2(e,0.),k), b = leaf(i+vec2(0.,e),k)-leaf(i-vec2(0.,e),k);
+  vec2 i = vec2(q.x, clamp(q.y, .06, .92)); ${TALL ? "vec3 c = leaf(i,k), a = leaf(i+vec2(e,0.),k)-c, b = leaf(i+vec2(0.,e),k)-c;" : "vec3 a = leaf(i+vec2(e,0.),k)-leaf(i-vec2(e,0.),k), b = leaf(i+vec2(0.,e),k)-leaf(i-vec2(0.,e),k);"}
   vN = normalize(cross(normalize(a+1e-7), normalize(b+1e-7))+1e-5); vUV = uv; vGrow = k; gl_Position = project(leaf(q,k)); if (time < shape.z) gl_Position = vec4(2.,2.,2.,1.);
 }`;
   const LEAF_F = `#version 300 es
@@ -305,7 +305,7 @@ void main(){
   const grid = (w, h, base = 0) => { const x = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = base + j * (w + 1) + i, b = a + w + 1; x.push(a, a + 1, b, a + 1, b + 1, b); } return x; };
 
   const sheet = (nu, nv) => { const pv = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pv.push((i / nu) * 2 - 1, j / nv); return mesh(pv, grid(nu, nv), [2]); };
-  const petalMesh = sheet(8, 10), budMesh = sheet(4, 7), wingMesh = sheet(12, 12); // no finer than the dots they are printed in
+  const petalMesh = TALL ? sheet(6, 7) : sheet(8, 10), leafMesh = TALL ? sheet(6, 9) : petalMesh, budMesh = TALL ? sheet(3, 5) : sheet(4, 7), wingMesh = TALL ? sheet(8, 8) : sheet(12, 12); // no finer than the dots they are printed in
 
   const gv = [], gi = [];
   const patch = (w, h, fn) => { const base = gv.length / 12; for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) gv.push(...fn(i / w, j / h)); gi.push(...grid(w, h, base)); };
@@ -460,7 +460,7 @@ void main(){
   const soft = { f: gl.createFramebuffer() }, scene = target(), cells = TALL ? [192, 384] : [512, 288], aspect = TALL ? .5 : 16 / 9;
   canvas.width = TALL ? 576 : 1536; canvas.height = TALL ? 1152 : 864; shape(scene, cells[0] * 2, cells[1] * 2);
   soft.w = scene.w; soft.h = scene.h; gl.bindFramebuffer(gl.FRAMEBUFFER, soft.f);
-  for (const [at, kind] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, kind, soft.w, soft.h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); }
+  for (const [at, kind] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, TALL ? 2 : 4, kind, soft.w, soft.h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); }
   const into = (o) => { gl.bindFramebuffer(gl.FRAMEBUFFER, o ? o.f : null); gl.viewport(0, 0, o ? o.w : canvas.width, o ? o.h : canvas.height); };
   const common = (pr, time, clock, f) => {
     gl.uniform1f(pr.u("time"), time); gl.uniform1f(pr.u("clock"), clock); gl.uniform1f(pr.u("aspect"), aspect);
@@ -477,8 +477,8 @@ void main(){
     const step5 = (a, b) => { const x = Math.min(1, Math.max(0, (time - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };
     const out = (f) => 0.15 * step5(f.clump, f.clump + 0.5) + 0.17 * step5(f.clump, f.clump + 1.6) + 0.68 * step5(f.pose[3] - 0.9, f.pose[3] + 2.5); // bunched buds; each stalk stretches as its flower opens
     for (const f of FLOWERS) if (time > f.clump) { gl.uniform4f(P.green.u("pull"), ...f.neck, out(f)); gl.drawElements(gl.TRIANGLES, f.count, gl.UNSIGNED_SHORT, f.first * 2); }
-    gl.useProgram(P.leaf.p); gl.bindVertexArray(petalMesh.vao); common(P.leaf, time, clock);
-    for (const l of LEAVES) { if (time < l.start) continue; for (const u of ["root", "dir", "up"]) gl.uniform3f(P.leaf.u(u), ...l[u]); gl.uniform4f(P.leaf.u("shape"), l.len, l.wid, l.start, l.droop); gl.uniform1f(P.leaf.u("seedL"), l.seed); gl.drawElements(gl.TRIANGLES, petalMesh.n, gl.UNSIGNED_SHORT, 0); }
+    gl.useProgram(P.leaf.p); gl.bindVertexArray(leafMesh.vao); common(P.leaf, time, clock);
+    for (const l of LEAVES) { if (time < l.start) continue; for (const u of ["root", "dir", "up"]) gl.uniform3f(P.leaf.u(u), ...l[u]); gl.uniform4f(P.leaf.u("shape"), l.len, l.wid, l.start, l.droop); gl.uniform1f(P.leaf.u("seedL"), l.seed); gl.drawElements(gl.TRIANGLES, leafMesh.n, gl.UNSIGNED_SHORT, 0); }
     gl.useProgram(P.petal.p);
     for (const f of FLOWERS) { if (time < f.clump) continue; const g = out(f); common(P.petal, time, clock, { ...f, at: f.at.map((x, i) => f.neck[i] + (x - f.neck[i]) * g) }); gl.uniform1f(P.petal.u("count"), f.open); gl.uniform1f(P.petal.u("clump"), f.clump); const m = f.open < .5 ? budMesh : petalMesh; gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0, f.open < .5 ? 5 : 10); }
     const fly = (pr, f) => { gl.useProgram(pr.p); common(pr, clock, clock); for (const u of ["c", "amp", "ph", "k", "born"]) gl.uniform4f(pr.u(u), ...f.now[u]); gl.uniform4f(pr.u("perch"), ...f.head.at, f.now.rate); gl.uniform3f(pr.u("hue"), ...f.hue[0]); gl.uniform3f(pr.u("heart"), ...f.hue[1]); };
@@ -488,6 +488,7 @@ void main(){
     for (const f of shown) if (!f.now.gone) { gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(true, true, true, true); solid(f); gl.colorMask(true, true, true, false); } // in front of everything, one at a time
     gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, soft.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.f); gl.blitFramebuffer(0, 0, soft.w, soft.h, 0, 0, soft.w, soft.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); // nothing of it is needed again, so a phone need not store it
     gl.colorMask(true, true, true, true); into(null); gl.useProgram(P.print.p); bind(0, scene); gl.uniform1i(P.print.u("tex"), 0); gl.uniform2f(P.print.u("cells"), ...cells); full();
   };
   return { paint, gone: () => gl.isContextLost(), end: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };

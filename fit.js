@@ -21,7 +21,7 @@
   const rest = [...pin.querySelectorAll(".mast > :not(.name), .intro > *")], lowest = rest[rest.length - 1], [first, last] = [...(name.querySelector("a") || name).children], middle = first.querySelector("span");
   const whole = name.innerHTML.replace(/<\/?a\b[^>]*>/g, "");
   let parts = [], copies = [], hold = 1, at = 0, tick = 0;
-  const put = (el, y) => { el.style.transform = at ? `translateY(${(y * at).toFixed(1)}px)` : ""; };
+  const put = (el, y) => { el.style.transform = at ? `translate3d(0,${(y * at).toFixed(1)}px,0)` : ""; };
   const draw = () => { parts.forEach(([el, y]) => put(el, y)); copies.forEach(([el, y]) => put(el, y)); };
   const goal = () => Math.min(1, Math.max(0, scrollY / hold));
   const step = () => { // glides after the scroll, so a mouse wheel's jumps come out smooth

@@ -31,7 +31,7 @@
   new ResizeObserver(measure).observe(document.body); addEventListener("load", measure); measure();
   let due = 0; addEventListener("scroll", () => { due ||= requestAnimationFrame(() => { due = 0; place(); }); }, { passive: true });
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) { still(); upright.addEventListener("change", still); return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { still(); upright.addEventListener("change", still); return; }
 
   let lost = 0, garden = null, tick = 0, last = 0, age = 0, growth = 0, clock = 0, seen = 0, beat = 0, pace = 16;
   const plant = () => {
