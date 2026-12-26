@@ -301,8 +301,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .wall video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #eee; }
 @media (max-width: 760px) { .wall { grid-template-columns: 1fr 1fr; } .wall video:first-child { grid-column: 1 / -1; } }
 
-/* ---- the writing: large and light, in cream blocks and thin-lined boxes with small round corners, and pill buttons ---- */
-:root { --cream: #f9f3e2; --lime: #e1f522; --gap: clamp(12px, 1.4vw, 24px); --in: clamp(16px, 1.4vw, 26px);
+/* ---- the writing: large and light, in thin-lined boxes, all alike, with small round corners, and pill buttons ---- */
+:root { --gap: clamp(12px, 1.4vw, 24px); --in: clamp(16px, 1.4vw, 26px);
   --huge: clamp(44px, 6.6vw, 124px); --big: clamp(36px, 4.2vw, 78px); --title: clamp(25px, 2.5vw, 46px); --text: clamp(18px, 1.35vw, 25px); }
 .plates, #about, .parts, .hero, .intro, .reach, .next, footer { font-weight: 400; letter-spacing: -.01em; }
 .pill { display: inline-block; font: 400 clamp(16px, 1.3vw, 22px)/1 var(--sans); letter-spacing: -.01em; text-transform: none; text-decoration: none; white-space: nowrap;
@@ -319,66 +319,66 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .intro .note { font: 400 clamp(20px, 1.9vw, 34px)/1.2 var(--sans); letter-spacing: -.025em; }
 .hero figcaption { font: 400 var(--text)/1.35 var(--sans); align-items: center; padding-top: 16px; }
 
-/* a cream block across the whole screen, for the one sentence that matters most */
+/* the one sentence that matters most, as wide as the page */
 #about { border: 0; padding: 0; }
-.cream { background: var(--cream); padding: clamp(48px, 6.5vw, 120px) var(--pad); }
+.lead-box { margin: 0 var(--pad); }
 .stand { max-width: none; padding: 0; margin-bottom: clamp(26px, 3vw, 54px); font: 400 clamp(36px, 5.4vw, 104px)/1.1 var(--sans); letter-spacing: -.05em; text-wrap: balance; }
 
-/* boxes: a large heading, then what belongs to it, one box each */
-.record, .chron, .chron + .chron { margin: clamp(56px, 6vw, 110px) var(--pad) 0; border: 0; background: none; }
-.record .bar, .chron .bar { background: none; color: var(--ink); padding: 0; margin-bottom: clamp(20px, 2.4vw, 44px); font: 400 var(--big)/1.08 var(--sans); letter-spacing: -.05em; text-transform: none; }
-.record dl, .chron ol, .parts.cards { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
-.record dl > div, .record dl > div:last-child, .chron li, .chron li:first-child, .parts.cards section { border: var(--rule); border-radius: 4px; background: var(--paper); padding: var(--in); }
-.record dt, .chron .yr { font: 400 var(--text)/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
-.record dd { font: 400 var(--title)/1.1 var(--sans); letter-spacing: -.045em; margin-top: 10px; }
-.chron li { display: flex; flex-direction: column; gap: 0; min-height: clamp(0px, 21vw, 420px); }
-.chron .what { font: 400 var(--title)/1.08 var(--sans); letter-spacing: -.045em; margin: 10px 0 18px; text-wrap: balance; }
-.chron .note { font: 400 var(--text)/1.38 var(--sans); letter-spacing: -.01em; color: var(--ink); max-width: none; margin-top: auto; }
-/* every other set is on cream with no line, so one set never runs into the next */
-.chron[aria-label="Education"] li, .chron[aria-label="Leadership"] li { background: var(--cream); border-color: var(--cream); }
-.chron[aria-label="Leadership"] ol { grid-template-columns: 1fr 1fr; }
+/* everything on record: the heading on the left, and a plain list on the right with thin lines between */
+.record, .chron, .chron + .chron, .story section:nth-child(n+3) { display: grid; grid-template-columns: 1fr 3fr; gap: 20px; align-items: start; border: 0; background: none; }
+.record, .chron, .chron + .chron { margin: clamp(64px, 7vw, 130px) var(--pad) 0; }
+.record .bar, .chron .bar, .story section:nth-child(n+3) h2 { background: none; color: var(--ink); padding: 0; margin: 0; font: 400 clamp(32px, 2.8vw, 52px)/1.05 var(--sans); letter-spacing: -.05em; text-transform: none; }
+.record dl { display: block; }
+.record dl > div, .record dl > div:last-child, .chron li, .chron li:first-child { display: grid; gap: 6px 20px; align-items: baseline; border: 0; border-top: 1px solid #c9c9c9; padding: 18px 0 20px; }
+.record dl > div { grid-template-columns: 1fr 5fr; }
+.chron li { grid-template-columns: 1fr 2fr 3fr; }
+.record dt, .chron .yr { font: 400 var(--text)/1.3 var(--sans); letter-spacing: -.015em; color: #636363; }
+.record dd, .chron .what { margin: 0; font: 400 clamp(23px, 1.9vw, 36px)/1.15 var(--sans); letter-spacing: -.04em; }
+.chron .note { grid-column: auto; max-width: none; font: 400 var(--text)/1.38 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 
-.parts { margin-top: clamp(56px, 6vw, 110px); }
+/* one set of boxes to a page, all alike: the short biography, or how a project works */
+.parts { margin-top: clamp(64px, 7vw, 130px); }
 .parts section { display: block; border: 0; padding: 0; }
-.parts h2 { font: 400 var(--title)/1.08 var(--sans); letter-spacing: -.045em; margin-bottom: 18px; }
+.parts.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.parts.cards section, .story li, .story li + li { margin: 0; border: var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); padding: var(--in); }
+.parts h2, .story li b { font: 400 var(--title)/1.08 var(--sans); letter-spacing: -.045em; margin: 0 0 18px; color: var(--ink); }
 .parts section > div, .parts ul, .parts dl { max-width: none; font: 400 var(--text)/1.4 var(--sans); letter-spacing: -.01em; }
 .parts p a:not(.pill) { text-underline-offset: 3px; }
-
-/* a project's own page: a cream block, a row of boxes, two boxes, then a plain list of facts */
-.parts.story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(56px, 6vw, 110px) var(--gap); }
-.story section:nth-child(1) { grid-column: 1 / -1; margin: 0 calc(-1 * var(--pad)); padding: clamp(48px, 6.5vw, 120px) var(--pad); background: var(--cream); }
-.story section:nth-child(1) h2 { font-size: var(--huge); line-height: .95; letter-spacing: -.055em; text-transform: uppercase; margin-bottom: clamp(22px, 2.6vw, 46px); }
-.story section:nth-child(1) p { font-size: clamp(21px, 2.1vw, 38px); line-height: 1.3; letter-spacing: -.03em; max-width: 46em; }
-.story section:nth-child(2), .story section:nth-child(5) { grid-column: 1 / -1; }
-.story section:nth-child(2) h2, .story section:nth-child(5) h2 { font-size: var(--big); letter-spacing: -.05em; margin-bottom: clamp(20px, 2.4vw, 44px); }
 .story ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-.story li, .story li + li { margin: 0; background: var(--cream); color: var(--ink); border-radius: 4px; padding: var(--in); min-height: clamp(0px, 24vw, 460px); display: flex; flex-direction: column; }
-.story li b { font: 400 var(--title)/1.08 var(--sans); letter-spacing: -.045em; margin: 0 0 18px; }
-.story section:nth-child(3), .story section:nth-child(4) { border: var(--rule); border-radius: 4px; background: var(--paper); padding: var(--in) var(--in) calc(var(--in) * 2); }
-.parts dl { gap: 0; }
-.parts dl > div { grid-template-columns: 1fr 3fr; padding: 18px 0; border-top: 1px solid #c9c9c9; font-size: clamp(20px, 1.9vw, 34px); line-height: 1.25; letter-spacing: -.03em; }
-.parts dt { color: #636363; }
 
-/* links in a list: thin lines between, and the one under the pointer lights up */
+/* a project's own page: what it is in large words, the boxes, then the rest as a list */
+.parts.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(64px, 7vw, 130px); }
+.story section:nth-child(1) h2 { font-size: var(--huge); line-height: .95; letter-spacing: -.055em; text-transform: uppercase; margin-bottom: clamp(22px, 2.6vw, 46px); }
+.story section:nth-child(1) p { font-size: clamp(22px, 2.3vw, 42px); line-height: 1.28; letter-spacing: -.035em; max-width: 46em; }
+.story section:nth-child(2) h2 { font-size: var(--big); letter-spacing: -.05em; margin-bottom: clamp(20px, 2.4vw, 44px); }
+.story section:nth-child(n+3) > div { border-top: 1px solid #c9c9c9; padding-top: 18px; font-size: clamp(19px, 1.6vw, 30px); line-height: 1.36; letter-spacing: -.02em; }
+.parts dl { gap: 0; }
+.parts dl > div { grid-template-columns: 1fr 5fr; gap: 20px; padding: 18px 0 20px; border-top: 1px solid #c9c9c9; font-size: clamp(20px, 1.9vw, 36px); line-height: 1.2; letter-spacing: -.035em; }
+.parts dt { color: #636363; font-size: var(--text); letter-spacing: -.015em; }
+
+/* links in a list, with thin lines between */
 .reach, .next { border-top: 0; padding-top: 0; }
 .reach .caps, .next .caps { display: block; font: 400 var(--big)/1.08 var(--sans); letter-spacing: -.05em; text-transform: none; margin-bottom: clamp(16px, 2vw, 36px); }
-.reach a { font-weight: 400; letter-spacing: -.05em; border-top: 1px solid #c9c9c9; padding: 12px var(--in); margin: 0; transition: background .2s, color .2s; }
-.reach a:hover, .reach a:focus-visible { background: var(--lime); text-decoration: none; outline: 0; }
+.reach a { font-weight: 400; letter-spacing: -.05em; border-top: 1px solid #c9c9c9; padding: 12px 0; margin: 0; }
 .next .caps { font-size: var(--text); letter-spacing: -.01em; margin-bottom: 0; }
 .next strong { font-weight: 400; letter-spacing: -.06em; }
 footer { font: 400 clamp(14px, 1.05vw, 19px)/1.3 var(--sans); letter-spacing: -.01em; text-transform: none; }
 
-@media (max-width: 1000px) { .record dl, .chron ol, .parts.cards { grid-template-columns: 1fr 1fr; } .story ul { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1000px) {
+  .record, .chron, .chron + .chron, .story section:nth-child(n+3) { grid-template-columns: minmax(0, 1fr); }
+  .story ul { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 760px) {
-  .record dl, .chron ol, .chron[aria-label="Leadership"] ol, .parts.cards, .parts.story, .story ul { grid-template-columns: minmax(0, 1fr); }
-  .chron li, .story li { min-height: 0; }
-  .record dl > div, .record dl > div:nth-child(3):last-child { grid-column: auto; }
-  .chron .note { margin-top: 0; }
+  .parts.cards, .story ul { grid-template-columns: minmax(0, 1fr); }
+  .chron li { grid-template-columns: minmax(0, 1fr); }
+  .record dl > div, .record dl > div:last-child, .parts dl > div { grid-template-columns: 6em 1fr; }
   .plates .cap h3 { font-size: 10.4vw; white-space: nowrap; }
   .plates .cap .go { grid-column: 1; grid-row: 3; justify-self: start; }
   .intro h1 { font-size: 12.4vw; }
   .intro .note { font-size: min(20px, 5vw); }
   .hero figcaption { align-items: flex-start; gap: 14px; }
-  .parts dl > div { grid-template-columns: 6em 1fr; }
   .parts p a.pill { display: inline-block; padding: .78em 1.25em; margin: 6px 0 0; }
 }
+/* one line between rows, never two */
+.record dl > div:nth-child(n) { border-right: 0; border-bottom: 0; grid-column: auto; }
+.parts dl > div:first-child { border-top: 0; padding-top: 0; }
