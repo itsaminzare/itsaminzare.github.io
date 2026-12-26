@@ -381,3 +381,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .strap.lead > :first-child, .strap.lead > :nth-child(2):not(:last-child) { padding-left: var(--pad); }
   .strap.lead > :last-child { padding-right: var(--pad); }
 }
+
+/* ---- a project page shows its videos the way the front page does, in the same three boxes ---- */
+.hero > a { display: block; }
+.hero > a:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+.hero figcaption { padding-top: 20px; }
