@@ -13,7 +13,7 @@
 })();
 
 // Scrolling down holds the first screen still while the name slides down it, leaving a stack of cut-off copies behind;
-// how far it has gone follows the scroll, and the page moves on once the stack is complete
+// how far it has gone follows the scroll, and the page moves on at the very moment the stack is complete
 (() => {
   const name = document.getElementById("name"), stage = document.querySelector(".stage"), pin = document.querySelector(".pin");
   if (!name || !pin || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -23,9 +23,9 @@
     movers.forEach((m) => { m.style.transform = at ? `translateY(${(far * at).toFixed(1)}px)` : ""; });
     copies.forEach((c) => { c.el.style.transform = `translateY(${(-c.up * at).toFixed(1)}px)`; });
   };
-  const goal = () => Math.min(1, Math.max(0, scrollY / (hold * .85)));
+  const goal = () => Math.min(1, Math.max(0, scrollY / hold));
   const step = () => { // glides after the scroll, so a mouse wheel's jumps come out smooth
-    const to = goal(); at += (to - at) * .2; if (Math.abs(to - at) < .001) at = to;
+    const to = goal(); at += (to - at) * .35; if (Math.abs(to - at) < .001) at = to;
     draw(); tick = at === to ? 0 : requestAnimationFrame(step);
   };
   const build = () => {
