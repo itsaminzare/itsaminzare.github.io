@@ -43,7 +43,7 @@ img { display: block; max-width: 100%; }
 /* a strip behind the button once the page has moved: white paper that fills with black ink from left to right as you read, and is
    full at the end. The button is drawn as the opposite of what is behind it, so it turns white as the ink passes under it (menu.js) */
 .ink { position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: 48px; pointer-events: none; opacity: 0; transition: opacity .25s; background: var(--paper); border-bottom: var(--rule); overflow: hidden; }
-.ink::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--read, 0)); transform-origin: left; }
+.ink b { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
 .moved .ink { opacity: 1; }
 html:has(.menu[open]:not(.closing)) .ink { opacity: 0; }
 .menu-open { color: #fff; mix-blend-mode: difference; }
@@ -292,7 +292,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .stage { height: 175svh; }
 .pin { position: sticky; top: 0; min-height: 100svh; }
 .name { position: relative; }
-.again { position: absolute; top: 0; left: 0; right: -.1em; overflow: hidden; font-style: normal; pointer-events: none; user-select: none; will-change: transform; }
+.again { position: absolute; top: 0; left: 0; right: -.1em; overflow: hidden; font-style: normal; pointer-events: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .stage { height: auto; } .pin { position: static; } }
 @media print { .again { display: none; } .stage { height: auto; } }
 
@@ -301,84 +301,55 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .wall video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #eee; }
 @media (max-width: 760px) { .wall { grid-template-columns: 1fr 1fr; } .wall video:first-child { grid-column: 1 / -1; } }
 
-/* ---- the writing: large and light, in thin-lined boxes, all alike, with small round corners, and pill buttons ---- */
-:root { --gap: clamp(12px, 1.4vw, 24px); --in: clamp(16px, 1.4vw, 26px);
-  --huge: clamp(44px, 6.6vw, 124px); --big: clamp(36px, 4.2vw, 78px); --title: clamp(25px, 2.5vw, 46px); --text: clamp(18px, 1.35vw, 25px); }
-.plates, #about, .parts, .hero, .intro, .reach, .next, footer { font-weight: 400; letter-spacing: -.01em; }
-.pill { display: inline-block; font: 400 clamp(16px, 1.3vw, 22px)/1 var(--sans); letter-spacing: -.01em; text-transform: none; text-decoration: none; white-space: nowrap;
-  color: var(--ink); background: var(--paper); border: var(--rule); border-radius: 99px; padding: .78em 1.25em; transition: background .2s, color .2s; }
-.pill:hover, .plate:hover .pill, .pill:focus-visible { background: var(--ink); color: var(--paper); text-decoration: none; }
-
-/* projects on the front page, and the top of their own pages */
-.plates .cap { grid-template-columns: 1fr auto; gap: 10px 20px; padding: 22px 0 0; align-items: start; }
+/* ---- the writing: as heavy as the name, and placed by one rule on every page: a line, the heading on the left, the words on the right ---- */
+:root { --head: clamp(27px, 2.5vw, 46px); --item: clamp(21px, 1.75vw, 32px); --text: clamp(17px, 1.25vw, 23px); }
+#about { border: 0; padding: 0; margin-top: clamp(80px, 9vw, 170px); }
+.stand { max-width: none; padding: 0 var(--pad); font: 700 clamp(34px, 5vw, 96px)/1.04 var(--sans); letter-spacing: -.05em; text-wrap: balance; }
+.parts { margin: clamp(64px, 8vw, 150px) var(--pad) 0; }
+.parts section, .record, .chron, .chron + .chron { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start; border: 0; border-top: var(--rule); background: none; padding: 16px 0 clamp(56px, 6.5vw, 120px); }
+.record, .chron, .chron + .chron { margin: 0 var(--pad); }
+.parts h2, .record .bar, .chron .bar { background: none; color: var(--ink); padding: 0; margin: 0; font: 700 var(--head)/1.05 var(--sans); letter-spacing: -.05em; text-transform: none; }
+.parts section > div, .parts ul, .parts dl { max-width: 44em; font: 700 var(--text)/1.42 var(--sans); letter-spacing: -.03em; }
+.parts p a { text-underline-offset: 3px; }
+/* one thing after another: its name, then the smaller matter in grey under it; only space between */
+.chron ol, .parts ul { display: block; }
+.chron li, .chron li:first-child { display: grid; grid-template-columns: 1fr auto; gap: 5px 24px; align-items: baseline; border: 0; padding: 0; }
+.chron li + li, .parts li + li { margin-top: clamp(26px, 2.5vw, 46px); }
+.chron .what, .parts li b { font: 700 var(--item)/1.15 var(--sans); letter-spacing: -.045em; color: var(--ink); }
+.chron .what { grid-row: 1; }
+.chron .yr { grid-column: 2; font: 700 var(--text)/1.3 var(--sans); letter-spacing: -.03em; white-space: nowrap; }
+.chron .note { grid-column: 1; font: 700 var(--text)/1.42 var(--sans); letter-spacing: -.03em; color: var(--soft); max-width: 40em; }
+.parts li b { margin-bottom: 5px; }
+.record dl, .parts dl { display: grid; gap: 12px; }
+.record dl > div, .parts dl > div, .record dl > div:nth-child(n) { display: grid; grid-template-columns: 7em 1fr; gap: 16px; align-items: baseline; border: 0; padding: 0; grid-column: auto; font: 700 var(--text)/1.35 var(--sans); letter-spacing: -.03em; }
+.record dt, .parts dt { font: inherit; color: var(--soft); }
+.record dd { font: inherit; margin: 0; }
+/* links are underlined words; the one that saves a file has the usual arrow into a tray */
+.link { font: 700 var(--item)/1.2 var(--sans); letter-spacing: -.04em; text-transform: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; white-space: nowrap; }
+.link:hover, .plate:hover .link { text-decoration-thickness: 4px; }
+.record .link { display: inline-block; margin-top: clamp(24px, 2.4vw, 44px); }
+.down { display: inline-block; width: .95em; height: .95em; vertical-align: -.1em; margin-left: .12em; fill: none; stroke: currentColor; stroke-width: 2.7; }
+/* projects: on the front page, and the top of their own */
+.plates .cap { grid-template-columns: 1fr auto; gap: 8px 20px; padding: 20px 0 0; align-items: baseline; }
 .plates .cap .no { display: none; }
-.plates .cap h3, .intro h1 { font: 400 var(--huge)/.95 var(--sans); letter-spacing: -.055em; }
-.plates .cap .go { grid-column: 2; grid-row: 1; margin-top: .4em; font: 400 clamp(16px, 1.3vw, 22px)/1 var(--sans); text-transform: none; }
-.plate:hover .go, .hero figcaption a.pill { text-decoration: none; font-weight: 400; }
-.plates .cap p { grid-column: 1 / -1; max-width: 40em; margin: 0; font: 400 clamp(20px, 1.9vw, 34px)/1.25 var(--sans); letter-spacing: -.025em; }
-.intro .note { font: 400 clamp(20px, 1.9vw, 34px)/1.2 var(--sans); letter-spacing: -.025em; }
-.hero figcaption { font: 400 var(--text)/1.35 var(--sans); align-items: center; padding-top: 16px; }
-
-/* the one sentence that matters most, as wide as the page */
-#about { border: 0; padding: 0; }
-.lead-box { margin: 0 var(--pad); }
-.stand { max-width: none; padding: 0; margin-bottom: clamp(26px, 3vw, 54px); font: 400 clamp(36px, 5.4vw, 104px)/1.1 var(--sans); letter-spacing: -.05em; text-wrap: balance; }
-
-/* everything on record: the heading on the left, and a plain list on the right with thin lines between */
-.record, .chron, .chron + .chron, .story section:nth-child(n+3) { display: grid; grid-template-columns: 1fr 3fr; gap: 20px; align-items: start; border: 0; background: none; }
-.record, .chron, .chron + .chron { margin: clamp(64px, 7vw, 130px) var(--pad) 0; }
-.record .bar, .chron .bar, .story section:nth-child(n+3) h2 { background: none; color: var(--ink); padding: 0; margin: 0; font: 400 clamp(32px, 2.8vw, 52px)/1.05 var(--sans); letter-spacing: -.05em; text-transform: none; }
-.record dl { display: block; }
-.record dl > div, .record dl > div:last-child, .chron li, .chron li:first-child { display: grid; gap: 6px 20px; align-items: baseline; border: 0; border-top: 1px solid #c9c9c9; padding: 18px 0 20px; }
-.record dl > div { grid-template-columns: 1fr 5fr; }
-.chron li { grid-template-columns: 1fr 2fr 3fr; }
-.record dt, .chron .yr { font: 400 var(--text)/1.3 var(--sans); letter-spacing: -.015em; color: #636363; }
-.record dd, .chron .what { margin: 0; font: 400 clamp(23px, 1.9vw, 36px)/1.15 var(--sans); letter-spacing: -.04em; }
-.chron .note { grid-column: auto; max-width: none; font: 400 var(--text)/1.38 var(--sans); letter-spacing: -.01em; color: var(--ink); }
-
-/* one set of boxes to a page, all alike: the short biography, or how a project works */
-.parts { margin-top: clamp(64px, 7vw, 130px); }
-.parts section { display: block; border: 0; padding: 0; }
-.parts.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
-.parts.cards section, .story li, .story li + li { margin: 0; border: var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); padding: var(--in); }
-.parts h2, .story li b { font: 400 var(--title)/1.08 var(--sans); letter-spacing: -.045em; margin: 0 0 18px; color: var(--ink); }
-.parts section > div, .parts ul, .parts dl { max-width: none; font: 400 var(--text)/1.4 var(--sans); letter-spacing: -.01em; }
-.parts p a:not(.pill) { text-underline-offset: 3px; }
-.story ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-
-/* a project's own page: what it is in large words, the boxes, then the rest as a list */
-.parts.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(64px, 7vw, 130px); }
-.story section:nth-child(1) h2 { font-size: var(--huge); line-height: .95; letter-spacing: -.055em; text-transform: uppercase; margin-bottom: clamp(22px, 2.6vw, 46px); }
-.story section:nth-child(1) p { font-size: clamp(22px, 2.3vw, 42px); line-height: 1.28; letter-spacing: -.035em; max-width: 46em; }
-.story section:nth-child(2) h2 { font-size: var(--big); letter-spacing: -.05em; margin-bottom: clamp(20px, 2.4vw, 44px); }
-.story section:nth-child(n+3) > div { border-top: 1px solid #c9c9c9; padding-top: 18px; font-size: clamp(19px, 1.6vw, 30px); line-height: 1.36; letter-spacing: -.02em; }
-.parts dl { gap: 0; }
-.parts dl > div { grid-template-columns: 1fr 5fr; gap: 20px; padding: 18px 0 20px; border-top: 1px solid #c9c9c9; font-size: clamp(20px, 1.9vw, 36px); line-height: 1.2; letter-spacing: -.035em; }
-.parts dt { color: #636363; font-size: var(--text); letter-spacing: -.015em; }
-
-/* links in a list, with thin lines between */
-.reach, .next { border-top: 0; padding-top: 0; }
-.reach .caps, .next .caps { display: block; font: 400 var(--big)/1.08 var(--sans); letter-spacing: -.05em; text-transform: none; margin-bottom: clamp(16px, 2vw, 36px); }
-.reach a { font-weight: 400; letter-spacing: -.05em; border-top: 1px solid #c9c9c9; padding: 12px 0; margin: 0; }
-.next .caps { font-size: var(--text); letter-spacing: -.01em; margin-bottom: 0; }
-.next strong { font-weight: 400; letter-spacing: -.06em; }
-footer { font: 400 clamp(14px, 1.05vw, 19px)/1.3 var(--sans); letter-spacing: -.01em; text-transform: none; }
-
-@media (max-width: 1000px) {
-  .record, .chron, .chron + .chron, .story section:nth-child(n+3) { grid-template-columns: minmax(0, 1fr); }
-  .story ul { grid-template-columns: 1fr 1fr; }
-}
+.plates .cap h3 { font: 700 clamp(38px, 5.2vw, 104px)/.95 var(--sans); letter-spacing: -.05em; }
+.plates .cap .go { font: 700 var(--item)/1.2 var(--sans); text-transform: none; }
+.plates .cap p { grid-column: 1 / -1; max-width: none; margin: 0; font: 700 var(--item)/1.25 var(--sans); letter-spacing: -.04em; }
+.intro .note { font: 700 var(--item)/1.2 var(--sans); letter-spacing: -.04em; }
+.hero figcaption { font: 700 var(--text)/1.4 var(--sans); align-items: baseline; padding-top: 14px; }
+.reach .caps, .next .caps { font-size: var(--text); text-transform: none; letter-spacing: -.03em; }
 @media (max-width: 760px) {
-  .parts.cards, .story ul { grid-template-columns: minmax(0, 1fr); }
-  .chron li { grid-template-columns: minmax(0, 1fr); }
-  .record dl > div, .record dl > div:last-child, .parts dl > div { grid-template-columns: 6em 1fr; }
-  .plates .cap h3 { font-size: 10.4vw; white-space: nowrap; }
-  .plates .cap .go { grid-column: 1; grid-row: 3; justify-self: start; }
-  .intro h1 { font-size: 12.4vw; }
-  .intro .note { font-size: min(20px, 5vw); }
-  .hero figcaption { align-items: flex-start; gap: 14px; }
-  .parts p a.pill { display: inline-block; padding: .78em 1.25em; margin: 6px 0 0; }
+  .stand { font-size: 8.6vw; }
+  .parts section, .record, .chron, .chron + .chron { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 12px 0 52px; }
+  .chron li, .chron li:first-child { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .chron .yr { grid-column: 1; grid-row: 1; font-size: 15px; }
+  .chron .what { grid-row: 2; }
+  .record dl > div:nth-child(n), .parts dl > div { grid-template-columns: 6em 1fr; }
+  .plates .cap { grid-template-columns: minmax(0, 1fr); }
+  .plates .cap h3 { font-size: 10.6vw; white-space: nowrap; }
+  .plates .cap .go { justify-self: start; margin-top: 6px; }
+  .intro .note { font-size: min(19px, 4.9vw); }
+  .hero figcaption { align-items: flex-start; gap: 10px; }
 }
-/* one line between rows, never two */
-.record dl > div:nth-child(n) { border-right: 0; border-bottom: 0; grid-column: auto; }
-.parts dl > div:first-child { border-top: 0; padding-top: 0; }
+.record dl { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) { .plates .cap p { grid-row: 2; } .plates .cap .go { grid-row: 3; } }
