@@ -13,31 +13,36 @@
 })();
 
 // Scrolling down holds the first screen still while the name slides down it, leaving a stack of cut-off copies behind;
-// how far it has gone follows the scroll, and the page moves on at the very moment the stack is complete
+// how far it has gone follows the scroll, and the page moves on at the very moment the stack is complete.
+// On a phone the name is three lines, and each of them leaves its own stack
 (() => {
-  const name = document.getElementById("name"), stage = document.querySelector(".stage"), pin = document.querySelector(".pin");
+  const name = document.getElementById("name"), stage = document.querySelector(".stage"), pin = document.querySelector(".pin"), phone = matchMedia("(max-width: 760px)");
   if (!name || !pin || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const words = name.innerHTML.replace(/<\/?a\b[^>]*>/g, ""), movers = [...pin.querySelectorAll(".mast > *, .intro > *")], lowest = movers[movers.length - 1];
-  let copies = [], far = 0, hold = 1, at = 0, tick = 0;
-  const draw = () => {
-    movers.forEach((m) => { m.style.transform = at ? `translateY(${(far * at).toFixed(1)}px)` : ""; });
-    copies.forEach((c) => { c.el.style.transform = `translateY(${(-c.up * at).toFixed(1)}px)`; });
-  };
+  const rest = [...pin.querySelectorAll(".mast > :not(.name), .intro > *")], lowest = rest[rest.length - 1], [first, last] = [...(name.querySelector("a") || name).children], middle = first.querySelector("span");
+  const whole = name.innerHTML.replace(/<\/?a\b[^>]*>/g, "");
+  let parts = [], copies = [], hold = 1, at = 0, tick = 0;
+  const put = (el, y) => { el.style.transform = at ? `translateY(${(y * at).toFixed(1)}px)` : ""; };
+  const draw = () => { parts.forEach(([el, y]) => put(el, y)); copies.forEach(([el, y]) => put(el, y)); };
   const goal = () => Math.min(1, Math.max(0, scrollY / hold));
   const step = () => { // glides after the scroll, so a mouse wheel's jumps come out smooth
     const to = goal(); at += (to - at) * .35; if (Math.abs(to - at) < .001) at = to;
     draw(); tick = at === to ? 0 : requestAnimationFrame(step);
   };
   const build = () => {
-    copies.forEach((c) => c.el.remove()); copies = []; far = 0;
-    const em = parseFloat(getComputedStyle(name).fontSize);
-    movers.forEach((m) => { m.style.transform = ""; });
-    const room = pin.offsetHeight - (lowest.getBoundingClientRect().bottom - pin.getBoundingClientRect().top) - 20;
-    const n = Math.max(2, Math.min(14, Math.floor(room / em / .35)));
-    for (let i = 0; i < n; i++) { // tall slices next to the name, thin ones at the top
-      const tall = em * (.5 - .3 * i / (n - 1)), el = document.createElement("i"); far += tall;
-      el.className = "again"; el.ariaHidden = "true"; el.innerHTML = words; el.style.height = tall - em * .02 + "px"; name.append(el); copies.push({ el, up: far });
-    }
+    copies.forEach(([el]) => el.remove()); copies = []; [name, first, middle, last, ...rest].forEach((el) => { el.style.transform = ""; });
+    const em = parseFloat(getComputedStyle(name).fontSize), top = name.getBoundingClientRect().top;
+    const lines = phone.matches ? [["Mohammad", first], ["amin", middle], ["Zare", last]].map(([words, el]) => [words, el.getBoundingClientRect().top - top]) : [[whole, 0]];
+    const room = (pin.offsetHeight - (lowest.getBoundingClientRect().bottom - pin.getBoundingClientRect().top) - 20) / lines.length;
+    const n = Math.max(2, Math.min(14, Math.floor(room / em / .35))), slices = Array.from({ length: n }, (_, i) => em * (.5 - .3 * i / (n - 1))), stack = slices.reduce((a, b) => a + b, 0);
+    lines.forEach(([words, y0], k) => { let up = 0;
+      slices.forEach((tall) => { // tall slices next to the line, thin ones at the top
+        const el = document.createElement("i"); up += tall; el.className = "again"; el.ariaHidden = "true"; el.innerHTML = words;
+        el.style.top = y0 + "px"; el.style.height = tall - em * .02 + "px"; name.append(el);
+        copies.push([el, phone.matches ? stack * (k + 1) - up : -up]);
+      });
+    });
+    const far = stack * lines.length;
+    parts = [...(phone.matches ? [[first, stack], [middle, stack], [last, far]] : [[name, far]]), ...rest.map((el) => [el, far])]; // the middle line sits inside the first, so it moves with it too
     hold = Math.max(1, stage.offsetHeight - pin.offsetHeight); at = goal(); draw();
   };
   document.fonts.ready.then(build);
