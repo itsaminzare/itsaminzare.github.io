@@ -386,3 +386,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero > a { display: block; }
 .hero > a:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 .hero figcaption { padding-top: 20px; }
+
+/* ---- project pages are written in the same lists as the front page ---- */
+.lists { margin-top: clamp(36px, 4vw, 76px); }
+.lists .parts { margin-top: 0; }
+.chron .more > .note:first-child { margin-top: 0; }
