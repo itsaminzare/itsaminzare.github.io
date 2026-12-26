@@ -373,3 +373,11 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .intro .note { font-size: min(19px, 4.9vw); }
   .hero figcaption { align-items: flex-start; gap: 10px; }
 }
+
+/* ---- the line under the name runs from one edge of the screen to the other; its words stay in line with the name ---- */
+.strap.lead { margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); }
+@media (max-width: 760px) {
+  .strap.lead { padding-left: 0; padding-right: 0; }
+  .strap.lead > :first-child, .strap.lead > :nth-child(2):not(:last-child) { padding-left: var(--pad); }
+  .strap.lead > :last-child { padding-right: var(--pad); }
+}
