@@ -32,3 +32,11 @@
   phone.addEventListener("change", () => { pick(); all.forEach(([v]) => { const on = !v.paused; v.load(); if (on) v.play().catch(() => {}); }); });
   if (phone.matches) pick();
 })();
+
+// The boxes on the front page play while they are on the screen and rest when they are not
+(() => {
+  const boxes = document.querySelectorAll(".wall video");
+  if (!boxes.length) return;
+  const seen = new IntersectionObserver((list) => list.forEach(({ target: v, isIntersecting: on }) => on ? v.play().catch(() => {}) : v.pause()), { rootMargin: "200px" });
+  boxes.forEach((v) => seen.observe(v));
+})();

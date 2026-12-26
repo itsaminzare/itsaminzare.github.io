@@ -287,3 +287,62 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 761px) and (max-height: 500px) { .strap.lead a { padding: 0; } }
 .next strong { white-space: nowrap; }
 @media (max-width: 760px) { .next strong { font-size: 9.8vw; } }
+
+/* ---- the writing, set large: a headline speaks across the whole page, a paragraph reads from arm's length, and names in the tables stand out ---- */
+.stand { max-width: none; font-size: clamp(34px, 5.2vw, 104px); line-height: 1.04; letter-spacing: -.05em; text-wrap: balance; }
+.parts h2 { font-size: clamp(32px, 3.7vw, 72px); line-height: 1.02; letter-spacing: -.05em; }
+.parts section > div, .parts dl, .parts ol, .parts ul { max-width: none; font-size: clamp(19px, 1.85vw, 34px); line-height: 1.32; letter-spacing: -.035em; }
+.parts li + li { margin-top: 1.5em; }
+.parts li b { font-size: 1.5em; line-height: 1.1; letter-spacing: -.05em; margin-bottom: .25em; }
+.plates .cap h3 { font-size: clamp(38px, 5.2vw, 104px); letter-spacing: -.05em; }
+.plates .cap p { font-size: clamp(19px, 1.85vw, 34px); line-height: 1.25; letter-spacing: -.035em; }
+.intro .note { font-size: clamp(19px, 2.1vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
+.record .bar, .chron .bar { font-size: clamp(16px, 1.4vw, 24px); letter-spacing: -.035em; padding: 10px 12px; }
+.record dt { font-size: clamp(15px, 1.1vw, 20px); }
+.record dd { font-size: clamp(20px, 1.85vw, 34px); line-height: 1.15; letter-spacing: -.04em; }
+.record dl > div { padding: 12px; }
+/* the year in the first third, then the name with its note under it */
+.chron li { grid-template-columns: 1fr 2fr; gap: 8px 16px; padding: 18px 12px 22px; }
+.chron .yr { font-size: clamp(17px, 1.4vw, 26px); letter-spacing: -.035em; }
+.chron .what { font-size: clamp(26px, 3vw, 58px); line-height: 1.04; letter-spacing: -.05em; }
+.chron .note { grid-column: 2; font-size: clamp(17px, 1.4vw, 26px); line-height: 1.32; letter-spacing: -.03em; max-width: 44em; }
+@media (max-width: 760px) {
+  .stand { font-size: 9vw; }
+  .chron li { grid-template-columns: 1fr; }
+  .chron .note { grid-column: 1; }
+  .intro .note { font-size: min(19px, 4.9vw); }
+}
+
+/* ---- the name repeats itself as you scroll: it slides down and leaves cut-off copies above (fit.js) ---- */
+.name { position: relative; }
+.mast > *, .intro > * { transition: transform 1.5s ease-out; }
+.echo :is(.mast, .intro) > * { transform: translateY(calc(var(--name, 0px) * var(--drop, 1.29))); }
+@media (min-width: 761px) { .again:nth-last-child(n+5) { display: none; } }
+.again { position: absolute; top: 0; left: 0; right: -.1em; overflow: hidden; font-style: normal; pointer-events: none; user-select: none; transition: transform 1.5s ease-out; }
+.again:nth-last-child(4) { height: .22em; --up: -1.29em; }
+.again:nth-last-child(3) { height: .27em; --up: -1.06em; }
+.again:nth-last-child(2) { height: .38em; --up: -.79em; }
+.again:nth-last-child(1) { height: .43em; --up: -.43em; }
+.echo .again { transform: translateY(var(--up)); }
+@media (prefers-reduced-motion: reduce) { .mast > *, .intro > *, .again { transition: none; } }
+@media print { .again { display: none; } }
+/* phones: smaller letters, so twice as many copies, or the top bar would hide them */
+@media (max-width: 760px) {
+  :root { --drop: 2.6; }
+  .again:nth-last-child(1) { height: 0.43em; --up: -0.43em; }
+  .again:nth-last-child(2) { height: 0.43em; --up: -0.86em; }
+  .again:nth-last-child(3) { height: 0.38em; --up: -1.24em; }
+  .again:nth-last-child(4) { height: 0.38em; --up: -1.62em; }
+  .again:nth-last-child(5) { height: 0.27em; --up: -1.89em; }
+  .again:nth-last-child(6) { height: 0.27em; --up: -2.16em; }
+  .again:nth-last-child(7) { height: 0.22em; --up: -2.38em; }
+  .again:nth-last-child(8) { height: 0.22em; --up: -2.6em; }
+}
+/* the bigger writing keeps to its lines */
+.plates .cap p { max-width: none; }
+@media (max-width: 760px) { .plates .cap h3 { font-size: 7.6vw; white-space: nowrap; } }
+
+/* ---- the front page videos: three boxes to a project, touching each other and both edges of the screen ---- */
+.wall { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 calc(-1 * var(--pad)); }
+.wall video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #eee; }
+@media (max-width: 760px) { .wall { grid-template-columns: 1fr 1fr; } .wall video:first-child { grid-column: 1 / -1; } }
