@@ -490,5 +490,5 @@ void main(){
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, soft.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.f); gl.blitFramebuffer(0, 0, soft.w, soft.h, 0, 0, soft.w, soft.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.colorMask(true, true, true, true); into(null); gl.useProgram(P.print.p); bind(0, scene); gl.uniform1i(P.print.u("tex"), 0); gl.uniform2f(P.print.u("cells"), ...cells); full();
   };
-  return { paint, end: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
+  return { paint, gone: () => gl.isContextLost(), end: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
 };

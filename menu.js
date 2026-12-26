@@ -16,13 +16,23 @@
   // The page stays put behind the menu. Its scrollbar is left alone: hiding it would widen the page and make everything jump
   for (const e of ["wheel", "touchmove"]) menu.addEventListener(e, (ev) => { if (!ev.ctrlKey && !(ev.touches?.length > 1)) ev.preventDefault(); }, { passive: false });
   menu.addEventListener("keydown", (ev) => { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(ev.key) || (ev.key === " " && ev.target.tagName !== "BUTTON")) ev.preventDefault(); });
-  // The strip behind the button shows once the page has moved, and fills with ink as far as you have read
-  const ink = document.createElement("i"); ink.className = "ink"; ink.ariaHidden = "true"; const full = document.createElement("b"); ink.append(full); open.before(ink);
+  // A white strip lies behind the button once the page has moved. A black one with the same word in white lies over it and slides in
+  // from the left as you read; it is full at the end. Nothing is blended with the page, which phones cannot keep up with
+  const add = (cls, where) => { const el = document.createElement("i"); el.className = cls; el.ariaHidden = "true"; open[where](el); return el; };
+  add("ink", "before"); const full = document.createElement("b"), word = document.createElement("span"); word.textContent = "Menu"; full.append(word); add("ink full", "after").append(full);
+  let drawn = -1, quiet = 0, tick = 0;
   const strip = () => {
-    const page = document.documentElement, far = page.scrollHeight - innerHeight, read = far > 0 ? Math.min(1, Math.max(0, scrollY / Math.max(1, far - 60))) : 0;
-    page.classList.toggle("moved", scrollY > 24); full.style.transform = `scaleX(${read.toFixed(4)})`;
+    const page = document.documentElement, far = page.scrollHeight - innerHeight - 60, read = far > 0 ? Math.min(1, Math.max(0, scrollY / far)) : 0;
+    if (read === drawn) return false;
+    drawn = read; page.classList.toggle("moved", scrollY > 24);
+    const out = (100 - read * 100).toFixed(2); full.style.transform = `translate3d(-${out}%,0,0)`; word.style.transform = `translate3d(${out}%,0,0)`;
+    return true;
   };
-  addEventListener("scroll", strip, { passive: true }); addEventListener("resize", strip); strip();
+  // Followed frame by frame until the page has come to rest, not only when the browser reports a scroll
+  const follow = () => { quiet = strip() ? 0 : quiet + 1; tick = quiet < 30 ? requestAnimationFrame(follow) : 0; };
+  const wake = () => { quiet = 0; tick ||= requestAnimationFrame(follow); };
+  for (const e of ["scroll", "touchmove", "resize", "pageshow"]) addEventListener(e, wake, { passive: true });
+  new ResizeObserver(wake).observe(document.body); strip();
 })();
 
 // An upright phone has its own tall project videos, and stills to match; turning the phone picks again

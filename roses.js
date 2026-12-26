@@ -40,7 +40,7 @@
     if (!mine) return still(); seen = beat = 0; pace = 16;
     canvas.addEventListener("webglcontextlost", () => { // a phone short of memory may take the drawing away: plant it again
       if (garden !== mine) return;
-      cancelAnimationFrame(tick); garden = null; if (lost++ < 6) setTimeout(() => { if (!garden) plant(); }, 400 * lost); else still();
+      cancelAnimationFrame(tick); garden = null; if (lost++ < 40) setTimeout(() => { if (!garden) plant(); }, Math.min(1500, 250 * lost)); else still();
     });
     mine.paint(growth, clock); show(canvas); last = 0; tick = requestAnimationFrame(frame);
   };
@@ -57,6 +57,12 @@
     garden.paint(growth, clock, dt);
   };
   upright.addEventListener("change", () => { age = WIDE; plant(); }); // turning a phone swaps in the garden arranged for that shape
+  // Should the drawing ever stop while the page is in view, it is started again, or planted afresh if the phone has thrown it away
+  const check = () => {
+    if (document.hidden || !garden || performance.now() - (beat || 0) < 1200) return;
+    if (garden.gone()) { garden = null; plant(); } else { cancelAnimationFrame(tick); last = 0; tick = requestAnimationFrame(frame); }
+  };
+  setInterval(check, 1000); for (const e of ["pageshow", "visibilitychange", "touchend"]) addEventListener(e, check, { passive: true });
   requestAnimationFrame(() => setTimeout(plant)); // after the page itself has appeared
 })();
 

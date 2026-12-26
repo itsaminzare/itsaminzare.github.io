@@ -40,14 +40,15 @@ img { display: block; max-width: 100%; }
 @keyframes line-a-back { to { transform: translateY(-6px); } }
 @keyframes line-b-back { to { transform: translateY(6px); } }
 @keyframes label-out { to { opacity: 0; } }
-/* a strip behind the button once the page has moved: white paper that fills with black ink from left to right as you read, and is
-   full at the end. The button is drawn as the opposite of what is behind it, so it turns white as the ink passes under it (menu.js) */
+/* a strip behind the button once the page has moved: white paper, and over it black ink that slides in from the left as you read,
+   carrying the same word in white in exactly the same place, so the button turns white as the ink passes (menu.js) */
 .ink { position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: 48px; pointer-events: none; opacity: 0; transition: opacity .25s; background: var(--paper); border-bottom: var(--rule); overflow: hidden; }
-.ink b { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
+.ink.full { z-index: 7; background: none; border-color: transparent; }
+.ink b { position: absolute; inset: 0 0 -1px; overflow: hidden; background: var(--ink); transform: translateX(-100%); }
+.ink span { position: absolute; inset: 0; height: 48px; padding-right: var(--pad); display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: #fff; font: 700 15px/1 var(--sans); letter-spacing: normal; text-transform: uppercase; transform: translateX(100%); }
+.ink span::after { content: ""; width: 26px; height: 10px; border: solid #fff; border-width: 2px 0; }
 .moved .ink { opacity: 1; }
 html:has(.menu[open]:not(.closing)) .ink { opacity: 0; }
-.menu-open { color: #fff; mix-blend-mode: difference; }
-.menu-open::after { border-color: #fff; }
 .menu-open:focus-visible, .menu-close:focus-visible { outline: 2px solid; outline-offset: 4px; }
 .menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: none; color: var(--ink); overflow: hidden; }
 .menu::backdrop { background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); animation: menu-in .6s ease both; transition: background .4s ease; }
