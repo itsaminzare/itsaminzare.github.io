@@ -41,4 +41,12 @@
   const pick = () => all.forEach(([v, wide]) => { v.poster = phone.matches ? v.dataset.phone : wide; });
   phone.addEventListener("change", () => { pick(); all.forEach(([v]) => { const on = !v.paused; v.load(); if (on) v.play().catch(() => {}); }); });
   if (phone.matches) pick();
+
+  // The CV lists. On a wide page the names stand beside the details of one: pointing at a name or pressing it shows it, and one is always shown
+  const wide = matchMedia("(min-width: 761px)");
+  for (const d of document.querySelectorAll(".chron details")) {
+    const top = d.querySelector("summary");
+    top.addEventListener("pointerenter", (e) => { if (wide.matches && e.pointerType === "mouse") d.open = true; });
+    top.addEventListener("click", (e) => { if (wide.matches && d.open) e.preventDefault(); });
+  }
 })();
