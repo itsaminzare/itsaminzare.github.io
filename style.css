@@ -391,3 +391,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lists { margin-top: clamp(36px, 4vw, 76px); }
 .lists .parts { margin-top: 0; }
 .chron .more > .note:first-child { margin-top: 0; }
+
+/* ---- running text is one step lighter than the headings, names and links ---- */
+.intro .note, .plates .cap p, .hero figcaption span, .chron .note, .tally span, .figures span,
+.parts section > div, .parts ul, .parts dl, .parts ol, .parts dd, .record dl, .record dd { font-weight: 600; }
