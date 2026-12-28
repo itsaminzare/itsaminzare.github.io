@@ -456,5 +456,5 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chron .note + .note { margin-top: .8em; }
 .chron .down { width: .72em; height: .72em; vertical-align: -.04em; stroke-width: 2.2; }
 .chron details:not([open]) .point { transform: rotate(90deg); }
-.chron .now::details-content { transition: none; }
+html { overflow-anchor: none; } /* menu.js keeps the reader's place itself while rows open and close */
 @media (max-width: 760px) { .chron .row { padding: 7px 0 6px; } }
