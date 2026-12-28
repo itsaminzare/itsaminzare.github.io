@@ -41,12 +41,33 @@
   const pick = () => all.forEach(([v, wide]) => { v.poster = phone.matches ? v.dataset.phone : wide; });
   phone.addEventListener("change", () => { pick(); all.forEach(([v]) => { const on = !v.paused; v.load(); if (on) v.play().catch(() => {}); }); });
   if (phone.matches) pick();
+})();
 
-  // The CV lists. On a wide page the names stand beside the details of one: pointing at a name or pressing it shows it, and one is always shown
-  const wide = matchMedia("(min-width: 761px)");
-  for (const d of document.querySelectorAll(".chron details")) {
-    const top = d.querySelector("summary");
-    top.addEventListener("pointerenter", (e) => { if (wide.matches && e.pointerType === "mouse") d.open = true; });
-    top.addEventListener("click", (e) => { if (wide.matches && d.open) e.preventDefault(); });
+// The lists are an index: one large line to a row, running off the edge of the screen. Pointing at a row sends it past like a ticker, and it
+// slides home afterwards; on a touch screen the row that has just been opened does the same. Pressing a row opens the words under it
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const top of document.querySelectorAll(".chron summary")) {
+    const run = top.querySelector(".run"), d = top.parentElement; let move = 0;
+    const go = () => {
+      if (move?.on) return;
+      const from = run.getBoundingClientRect().left; move?.cancel?.(); run.querySelectorAll(".again-row").forEach((el) => el.remove());
+      const home = run.getBoundingClientRect().left, gap = parseFloat(getComputedStyle(run).fontSize) * .9, one = run.scrollWidth + gap, words = run.innerHTML;
+      for (let n = Math.ceil(innerWidth / one); n > 0; n--) { const el = document.createElement("span"); el.className = "again-row"; el.ariaHidden = "true"; el.style.marginLeft = gap + "px"; el.innerHTML = words; run.append(el); }
+      move = run.animate([{ transform: "none" }, { transform: `translateX(${-one}px)` }], { duration: one / (90 + innerWidth * .07) * 1000, iterations: Infinity });
+      move.currentTime = Math.max(0, (home - from) / one) * move.effect.getTiming().duration; move.on = true; move.one = one; top.classList.remove("back"); top.classList.add("going");
+    };
+    const stop = () => {
+      if (!move?.on) return;
+      const x = new DOMMatrix(getComputedStyle(run).transform).m41; move.cancel(); top.classList.remove("going");
+      const near = x < -move.one / 2 ? -move.one : 0; // home is whichever start of the line is closer
+      top.classList.toggle("back", !near);
+      const back = move = run.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${near}px)` }], { duration: 600, easing: "cubic-bezier(.2,.7,.1,1)" });
+      back.onfinish = () => { if (move === back) { move = 0; run.querySelectorAll(".again-row").forEach((el) => el.remove()); } };
+    };
+    top.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") go(); });
+    top.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") stop(); });
+    let touch = false; top.addEventListener("pointerdown", (e) => { touch = e.pointerType !== "mouse"; });
+    d.addEventListener("toggle", () => { if (d.open && touch) go(); else if (!d.open && touch) { stop(); touch = false; } });
   }
 })();
