@@ -43,27 +43,33 @@
   if (phone.matches) pick();
 })();
 
-// The lists are an index: one large line to a row, running off the edge of the screen. Pointing at a row sends it past like a ticker, and it
-// slides home afterwards; on a touch screen the row that has just been opened does the same. Pressing a row opens the words under it
+// The lists are an index: one large line to a row. Pointing at a row that is too long for the screen takes it quickly to its end, where it waits;
+// a row that fits goes round like a ticker. Both slide home afterwards. On a touch screen the row just opened does the same. Pressing a row opens its words
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const top of document.querySelectorAll(".chron summary")) {
-    const run = top.querySelector(".run"), d = top.parentElement; let move = 0;
+    const run = top.querySelector(".run"), d = top.parentElement; let move = 0, on = false;
+    const bare = () => run.querySelectorAll(".again-row").forEach((el) => el.remove());
+    const at = () => new DOMMatrix(getComputedStyle(run).transform).m41;
     const go = () => {
-      if (move?.on) return;
-      const from = run.getBoundingClientRect().left; move?.cancel?.(); run.querySelectorAll(".again-row").forEach((el) => el.remove());
-      const home = run.getBoundingClientRect().left, gap = parseFloat(getComputedStyle(run).fontSize) * .9, one = run.scrollWidth + gap, words = run.innerHTML;
+      if (on) return;
+      const x = move ? at() : 0; if (move) move.cancel(); bare(); on = true; top.classList.remove("back"); top.classList.add("going");
+      const over = run.getBoundingClientRect().right + parseFloat(getComputedStyle(top.querySelector(".line")).paddingLeft) - document.documentElement.clientWidth;
+      if (over > 0) { // too long for the screen: straight to its end, where it waits
+        move = run.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${-over}px)` }], { duration: Math.min(1300, 450 + over * 1.1), easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+        return;
+      }
+      const gap = parseFloat(getComputedStyle(run).fontSize) * .9, one = run.scrollWidth + gap, words = run.innerHTML;
       for (let n = Math.ceil(innerWidth / one); n > 0; n--) { const el = document.createElement("span"); el.className = "again-row"; el.ariaHidden = "true"; el.style.marginLeft = gap + "px"; el.innerHTML = words; run.append(el); }
       move = run.animate([{ transform: "none" }, { transform: `translateX(${-one}px)` }], { duration: one / (90 + innerWidth * .07) * 1000, iterations: Infinity });
-      move.currentTime = Math.max(0, (home - from) / one) * move.effect.getTiming().duration; move.on = true; move.one = one; top.classList.remove("back"); top.classList.add("going");
+      move.currentTime = Math.max(0, -x / one) * move.effect.getTiming().duration; move.one = one;
     };
     const stop = () => {
-      if (!move?.on) return;
-      const x = new DOMMatrix(getComputedStyle(run).transform).m41; move.cancel(); top.classList.remove("going");
-      const near = x < -move.one / 2 ? -move.one : 0; // home is whichever start of the line is closer
-      top.classList.toggle("back", !near);
+      if (!on) return;
+      on = false; const x = at(), near = move.one && x < -move.one / 2 ? -move.one : 0; // home is whichever start of the line is closer
+      move.cancel(); top.classList.remove("going"); top.classList.toggle("back", !near);
       const back = move = run.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${near}px)` }], { duration: 600, easing: "cubic-bezier(.2,.7,.1,1)" });
-      back.onfinish = () => { if (move === back) { move = 0; run.querySelectorAll(".again-row").forEach((el) => el.remove()); } };
+      back.onfinish = () => { if (move === back) { move = 0; bare(); } };
     };
     top.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") go(); });
     top.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") stop(); });
