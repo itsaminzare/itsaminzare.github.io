@@ -42,3 +42,20 @@
   phone.addEventListener("change", () => { pick(); all.forEach(([v]) => { const on = !v.paused; v.load(); if (on) v.play().catch(() => {}); }); });
   if (phone.matches) pick();
 })();
+
+// Nothing in the lists has to be pressed: a row opens by itself once the reader has scrolled down to it. It stays open, so the page never
+// shrinks under them, and a row someone presses is theirs to open or close
+(() => {
+  const rows = new Set(document.querySelectorAll(".chron details")); let tick = 0;
+  if (!rows.size) return;
+  const open = (d, now) => { d.classList.toggle("now", !!now); d.open = true; rows.delete(d); };
+  const look = (now) => { tick = 0; const line = innerHeight * .78; for (const d of rows) { if (d.getBoundingClientRect().top > line) break; open(d, now); } };
+  rows.forEach((d) => d.firstElementChild.addEventListener("click", () => { d.classList.remove("now"); rows.delete(d); }));
+  const wake = () => { tick ||= requestAnimationFrame(() => look()); };
+  addEventListener("scroll", wake, { passive: true }); addEventListener("resize", wake);
+  // A word in the menu can lead past the lists: those on the way are opened first, or its place would move while the page is on its way there
+  const ahead = (hash) => { const to = hash.length > 1 && document.getElementById(hash.slice(1)); if (to) for (const d of rows) if (d.compareDocumentPosition(to) & Node.DOCUMENT_POSITION_FOLLOWING) open(d, true); return to; };
+  document.addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a) ahead(a.hash); }, true);
+  const to = ahead(location.hash); if (to) to.scrollIntoView({ behavior: "instant" });
+  if (scrollY > 0) look(true);
+})();
