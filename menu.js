@@ -44,47 +44,43 @@
 })();
 
 // Nothing in the lists has to be pressed: the one row the reader is on is open, and it closes when they leave it. With a mouse that is the
-// row under the pointer; on a touch screen, or before the mouse has moved, the row that has reached the middle of the screen
+// row under the pointer; on a touch screen, or before the mouse has moved, the row a little below the middle of the screen.
+// The page is never scrolled for them. In each list every text gets the same height and the list keeps room for one, so as one row closes
+// and the next opens the two cancel out: the reader is still on the row they reached, and nothing outside the list moves
 (() => {
   const rows = [...document.querySelectorAll(".chron details")]; if (!rows.length) return;
-  let on = null, at = null, tick = 0, away = 0, pin = null, last = null, top = 0, until = 0, hold = null;
-  const under = (y) => rows.find((r) => { const b = r.parentElement.getBoundingClientRect(); return b.top <= y && b.bottom > y; }) || null; // the whole row, its line included
-  const place = (el) => el.getBoundingClientRect().top + scrollY;
-  // A row closing above would pull everything up under the reader, on to the next row and the next. What they have reached is kept still instead
-  const still = () => {
-    if (!pin) return;
-    const by = place(pin) - top; if (Math.abs(by) >= .5) { top += by; scrollBy({ top: by, behavior: "instant" }); }
-    if (performance.now() < until) requestAnimationFrame(still); else pin = null;
+  const lists = [...new Set(rows.map((r) => r.closest("ol")))];
+  let on = null, at = null, tick = 0, hold = null, wide = 0;
+  const fit = () => {
+    if (innerWidth === wide) return; wide = innerWidth;
+    for (const ol of lists) {
+      const mine = rows.filter((r) => ol.contains(r)); ol.classList.add("sizing"); ol.style.minHeight = ""; ol.style.removeProperty("--h");
+      mine.forEach((r) => { r.open = false; }); const shut = ol.getBoundingClientRect().height;
+      mine.forEach((r) => { r.open = true; }); const h = Math.ceil(Math.max(...mine.map((r) => r.querySelector(".more").getBoundingClientRect().height)));
+      ol.style.setProperty("--h", h + "px"); mine.forEach((r) => { r.open = r === mine[0]; }); const one = ol.getBoundingClientRect().height;
+      ol.style.minHeight = Math.max(shut, one) + "px"; mine.forEach((r) => { r.open = r === on; }); ol.getBoundingClientRect(); ol.classList.remove("sizing");
+    }
   };
-  const turn = (d) => {
-    if (d === on) return;
-    last = on; const was = on, y = at ? at.y : innerHeight * .45; on = d;
-    const next = d || (was && was.getBoundingClientRect().bottom <= y + 1 && (was.closest("li").nextElementSibling || was.closest(".chron").nextElementSibling));
-    const run = pin; pin = next || null; if (pin) { top = place(pin); until = performance.now() + 700; if (!run) requestAnimationFrame(still); }
-    rows.forEach((r) => { r.open = r === d; });
-  };
+  const turn = (d) => { if (d !== on) { on = d; rows.forEach((r) => { r.open = r === d; }); } };
   const look = () => {
-    tick = 0; if (away || document.querySelector("dialog[open]")) return;
-    const y = at ? at.y : innerHeight * .45, d = at && at.gone ? null : under(y);
-    if (hold) { if (d === hold.d) return; hold = null; } // pressed shut: it stays shut until they have left it
-    // The row just left is not opened again by a wobble at its edge while things are still moving
-    if (d && d === last && d !== on && performance.now() < until) { const b = d.parentElement.getBoundingClientRect(); if (Math.min(y - b.top, b.bottom - y) < 24) return void setTimeout(wake, 200); }
-    turn(d);
+    tick = 0; if (document.querySelector("dialog[open]")) return;
+    if (hold !== null) { if (Math.abs(scrollY - hold) < 60) return; hold = null; } // what they pressed stays as it is until they move on
+    const y = at ? at.y : innerHeight * .58;
+    const has = (el) => { const b = el.getBoundingClientRect(); return b.top <= y && b.bottom > y; };
+    const ol = !(at && at.gone) && lists.find(has); // the room under a list belongs to its last row
+    turn(ol ? rows.find((r) => ol.contains(r) && has(r.parentElement)) || ol.lastElementChild.querySelector("details") : null);
   };
   const wake = () => { tick ||= requestAnimationFrame(look); };
-  addEventListener("scroll", wake, { passive: true }); addEventListener("resize", wake);
-  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { at = { y: e.clientY }; wake(); } }, { passive: true });
+  addEventListener("scroll", wake, { passive: true }); addEventListener("resize", () => { fit(); wake(); });
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { at = { y: e.clientY }; hold = null; wake(); } }, { passive: true });
   document.documentElement.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { at = { y: e.clientY, gone: true }; wake(); } });
   addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") at = null; }, { passive: true });
   // Pressing still works, for a finger and for the keyboard. A row the mouse has just opened is not shut again by a click on it
   rows.forEach((d) => d.firstElementChild.addEventListener("click", (e) => {
-    e.preventDefault();
-    if (d !== on) { hold = at ? null : { d: under(innerHeight * .45) }; turn(d); }
-    else if (!at || !e.detail) { hold = { d }; turn(null); }
+    e.preventDefault(); if (d === on && at && e.detail) return;
+    hold = scrollY; turn(d === on ? null : d);
   }));
-  // A word in the menu leads past the lists: they stay shut until the page has arrived
-  const there = () => { clearTimeout(away); away = 0; wake(); };
-  document.addEventListener("click", (e) => { if (e.target.closest?.('a[href^="#"]')) { clearTimeout(away); away = setTimeout(there, 2500); pin = null; on = null; rows.forEach((r) => { r.open = false; }); } }, true);
-  addEventListener("scrollend", () => { if (away) there(); });
+  fit(); document.fonts?.ready.then(() => { wide = 0; fit(); });
+  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
   if (scrollY > 0) wake();
 })();

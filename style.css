@@ -456,5 +456,11 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chron .note + .note { margin-top: .8em; }
 .chron .down { width: .72em; height: .72em; vertical-align: -.04em; stroke-width: 2.2; }
 .chron details:not([open]) .point { transform: rotate(90deg); }
-html { overflow-anchor: none; } /* menu.js keeps the reader's place itself while rows open and close */
 @media (max-width: 760px) { .chron .row { padding: 7px 0 6px; } }
+/* every text in a list is as tall as the longest one there, so opening one row while another closes moves nothing else (menu.js) */
+html { overflow-anchor: none; }
+.chron .more { box-sizing: border-box; min-height: var(--h, 0); }
+.sizing details::details-content { transition: none !important; }
+.chron ol { border-bottom: 0; margin-bottom: calc(-1 * min(var(--h, 0px), 6vw)); } /* the room kept for a text is part of the space before the next list */
+.chron li:last-child { border-bottom: var(--rule); }
+@media (max-width: 760px) { .chron ol { margin-bottom: calc(-1 * min(var(--h, 0px), 50px)); } }
