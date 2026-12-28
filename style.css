@@ -396,7 +396,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .intro .note, .plates .cap p, .hero figcaption span, .chron .note, .tally span, .figures span,
 .parts section > div, .parts ul, .parts dl, .parts ol, .parts dd, .record dl, .record dd { font-weight: 600; }
 
-/* ---- the lists as an index: a row to each entry, one large line that runs off the screen, small labels over it, a hairline between (menu.js) ---- */
+/* ---- the lists as an index: a row to each entry, one large line, small print over it, a hairline between ---- */
 :root { --row: clamp(38px, 4.7vw, 92px); }
 .chron ol { min-height: 0; margin: 0 calc(-1 * var(--pad)); border-bottom: var(--rule); }
 .chron li, .chron li:first-child, .chron li + li { width: auto; border: 0; border-top: var(--rule); overflow: hidden; }
@@ -409,9 +409,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .run { display: inline-block; white-space: nowrap; font: 500 var(--row)/1.16 var(--sans); letter-spacing: -.045em; transition: color .25s; }
 .chron .run .what { font: inherit; letter-spacing: inherit; }
 .run sup { font-size: .36em; line-height: 0; vertical-align: .95em; letter-spacing: -.02em; margin-left: .15em; }
-.again-row { transition: opacity .3s; }
-.back .again-row { opacity: 0; }
-.chron summary:hover .run, .going .run { color: #808080; }
+.chron summary:hover .run { color: #808080; }
 .chron summary:focus-visible { outline: 2px solid #000; outline-offset: -3px; }
 .chron .more { position: static; display: grid; grid-template-columns: 22vw 1fr; padding: clamp(10px, 1vw, 20px) var(--pad) clamp(30px, 3.4vw, 64px); }
 .chron .yr { font: 700 var(--text)/1.32 var(--sans); letter-spacing: -.035em; }
@@ -440,3 +438,13 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .record, .chron, .chron + .chron { padding: 0 0 104px; }
   .record .bar, .chron .bar { font-size: 15.5vw; line-height: .86; margin-bottom: 16px; }
 }
+
+/* ---- a row says one thing: the name, large. What it was and when stand over it in small print ---- */
+.tags { grid-template-columns: 1fr auto 16px; gap: 0 clamp(14px, 1.4vw, 28px); padding-top: clamp(5px, .5vw, 10px); font: 600 clamp(15px, 1.15vw, 22px)/1.25 var(--sans); letter-spacing: -.03em; text-transform: none; }
+.chron .point { grid-column: 3; width: 16px; }
+.chron .more { display: block; padding-top: clamp(6px, .6vw, 12px); }
+@media (max-width: 760px) { .tags { grid-template-columns: 1fr auto 16px; font-size: 14px; } }
+/* a name is never cut off: a long one takes a second line on a phone. Pointing at a row turns it grey and moves it aside a little */
+.run { display: block; white-space: normal; padding-right: var(--pad); line-height: 1.04; padding-bottom: .1em; transition: color .25s, transform .45s cubic-bezier(.2,.7,.1,1); }
+@media (hover: hover) { .chron summary:hover .run { transform: translateX(.3em); } }
+@media (prefers-reduced-motion: reduce) { .run { transition: none; } .chron summary:hover .run { transform: none; } }
