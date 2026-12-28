@@ -432,3 +432,11 @@ footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .run { white-space: normal; padding-right: var(--pad); line-height: 1.04; }
   .chron details::details-content, .chron .point { transition: none; }
 }
+
+/* ---- each category of the index opens like a new chapter: clear space, a thick line, and its name in capitals far larger than the rows ---- */
+.record, .chron, .chron + .chron { border-top: 0; padding: 0 0 clamp(110px, 12vw, 230px); }
+.record .bar, .chron .bar { margin: 0 calc(-1 * var(--pad)) clamp(14px, 1.5vw, 30px); padding: clamp(12px, 1.2vw, 24px) var(--pad) 0; border-top: clamp(8px, .8vw, 16px) solid var(--ink); font-size: 7.6vw; line-height: .9; letter-spacing: -.055em; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .record, .chron, .chron + .chron { padding: 0 0 104px; }
+  .record .bar, .chron .bar { font-size: 15.5vw; line-height: .86; margin-bottom: 16px; }
+}
